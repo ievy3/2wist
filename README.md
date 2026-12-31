@@ -10,11 +10,13 @@
 
 <p align="center"><strong>A PS2 emulator for the Anbernic RG DS series on BananaOS, made for its two screens.</strong></p>
 
-<p align="center"><sub>Independent project, not affiliated with Sony Interactive Entertainment or Anbernic. No games and no BIOS are included.</sub></p>
+<p align="center"><sub>Independent project, not affiliated with Sony Interactive Entertainment, Anbernic or Retroid. No games and no BIOS are included.</sub></p>
 
 <p align="center"><strong>0.1.7</strong> · test version for the RG DS · tested on BananaOS 0.8.1</p>
 
 <p align="center"><a href="https://github.com/ievy3/2wist/releases/download/v0.1.7/2wist-v0.1.7-BananaOS-RG-DS.zip"><strong>Download</strong></a> · <a href="#install">Install</a> · <a href="docs/guide.md">User guide</a> · <a href="docs/releases/v0.1.7.md">Release notes</a></p>
+
+<p align="center"><strong>Retroid Pocket Duo Lite</strong> · first test version, 0.1.6 · <a href="https://github.com/ievy3/2wist/releases/download/v0.1.6/2wist-v0.1.6-BananaOS-Duo-Lite.zip"><strong>Download</strong></a> · <a href="#retroid-pocket-duo-lite">Install</a></p>
 
 <p align="center">
   <a href="assets/screenshots/v0.1.0/en/list.png"><img src="assets/screenshots/v0.1.0/en/list.png" width="46%" alt="Game library with the cover on the upper screen"></a>
@@ -41,7 +43,7 @@
 ## Before you start
 
 - **This is an early test version.** PS2 is a heavy system for this handheld, mostly because of the processor. Heavy games run below full speed, and full speed in every game is not a realistic aim.
-- **Tested only on the RG DS.** The RG DS Plus has not been tested with this version.
+- **Tested only on the RG DS.** The RG DS Plus has not been tested with this version. The Retroid Pocket Duo Lite has [a version of its own](#retroid-pocket-duo-lite).
 - You need a BIOS and games dumped from your own console and discs.
 
 ## Features
@@ -68,6 +70,20 @@
 
 <details><summary>Check the file · SHA-256</summary><code>b8d3a65b9855cd647da1d45d042c4f3196ca26d2aba6f0336d48add70b19412c</code></details>
 
+### Retroid Pocket Duo Lite
+
+This handheld has a ZIP of its own, for the Duo Lite with BananaOS only. The first test version is 0.1.6, with the same fixes for settings and save slots as the RG DS version. It uses the graphics driver of the system.
+
+1. Download [`2wist-v0.1.6-BananaOS-Duo-Lite.zip`](https://github.com/ievy3/2wist/releases/download/v0.1.6/2wist-v0.1.6-BananaOS-Duo-Lite.zip). Turn the handheld off and take out SD card 1.
+2. Open the **data partition** of card 1 on a PC. Back up the folder `2wist` if there is one: your saves are in it. Copy only the folder `store` from the ZIP and merge it with what is there.
+3. Put your BIOS and games into the same folders as above, put the card back and open **Apps → 2wist**. If it is not there, restart the handheld.
+
+> **Do not mix the two ZIPs.** The ZIP of one handheld on the card of the other replaces the menu entry, and 2wist does not open until you copy the right ZIP again.
+
+It was tried on one Duo Lite with BananaOS 0.8.0.42-beta33, with automatic input. Buttons, touch and the speakers have not been checked by hand yet, so please [tell us](https://github.com/ievy3/2wist/issues) what does not work. There is no update from the settings: install a new version from its Duo Lite ZIP.
+
+[Duo Lite release notes](https://github.com/ievy3/2wist/releases/tag/v0.1.6) · [SHA-256 of the Duo Lite files](https://github.com/ievy3/2wist/releases/download/v0.1.6/SHA256SUMS-Duo-Lite) · [Source overlay for the Duo Lite](https://github.com/ievy3/2wist/releases/download/v0.1.6/2wist-v0.1.6-BananaOS-Duo-Lite-source.tar.xz)
+
 ## Controls
 
 | Where | Button | What it does |
@@ -92,6 +108,7 @@
 | Core interface | The [libretro](https://www.libretro.com) team, for the API between the core and the launcher |
 | Graphics driver | The [Mesa](https://mesa3d.org) and Panfrost contributors |
 | Launcher base | [Peel](https://github.com/ievy3/Peel), by the same author |
+| Duo Lite display | The [Duo Lite port](https://github.com/rzrbld/bananaos_duo) by [@rzrbld](https://github.com/rzrbld), which our display code for the Duo Lite builds on |
 | System | The [BananaLinux](https://github.com/Bananalinux/BananaLinux) project, the makers of BananaOS |
 | Game patches and titles | The contributors to [PCSX2 patches](https://github.com/PCSX2/pcsx2_patches) and to the game index of PCSX2 |
 | Covers (optional download) | [ps2-covers](https://github.com/xlenore/ps2-covers) by xlenore and contributors. No cover is included in 2wist |

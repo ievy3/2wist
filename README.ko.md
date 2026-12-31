@@ -10,11 +10,13 @@
 
 <p align="center"><strong>BananaOS를 쓰는 Anbernic RG DS 시리즈용 PS2 에뮬레이터. 두 화면에 맞춰 만들었습니다.</strong></p>
 
-<p align="center"><sub>Sony Interactive Entertainment, Anbernic과 관계없는 독립 프로젝트입니다. 게임과 BIOS는 들어 있지 않습니다.</sub></p>
+<p align="center"><sub>Sony Interactive Entertainment, Anbernic, Retroid와 관계없는 독립 프로젝트입니다. 게임과 BIOS는 들어 있지 않습니다.</sub></p>
 
 <p align="center"><strong>0.1.7</strong> · RG DS용 시험판 · BananaOS 0.8.1에서 시험</p>
 
 <p align="center"><a href="https://github.com/ievy3/2wist/releases/download/v0.1.7/2wist-v0.1.7-BananaOS-RG-DS.zip"><strong>내려받기</strong></a> · <a href="#설치">설치 방법</a> · <a href="docs/guide.ko.md">사용 설명서</a> · <a href="docs/releases/v0.1.7.ko.md">배포 안내</a></p>
+
+<p align="center"><strong>Retroid Pocket Duo Lite</strong> · 첫 시험판 0.1.6 · <a href="https://github.com/ievy3/2wist/releases/download/v0.1.6/2wist-v0.1.6-BananaOS-Duo-Lite.zip"><strong>내려받기</strong></a> · <a href="#retroid-pocket-duo-lite">설치 방법</a></p>
 
 <p align="center">
   <a href="assets/screenshots/v0.1.0/ko/list.png"><img src="assets/screenshots/v0.1.0/ko/list.png" width="46%" alt="위 화면에 표지가 나오는 게임 목록"></a>
@@ -41,7 +43,7 @@
 ## 먼저 알아 두세요
 
 - **초기 시험판입니다.** PS2는 이 휴대기에 버거운 기종이고, 특히 CPU가 벽입니다. 무거운 게임은 제 속도가 나오지 않으며, 모든 게임을 제 속도로 돌리는 것은 현실적인 목표가 아닙니다.
-- **RG DS에서만 시험했습니다.** RG DS Plus에서는 이 버전을 시험하지 않았습니다.
+- **RG DS에서만 시험했습니다.** RG DS Plus에서는 이 버전을 시험하지 않았습니다. Retroid Pocket Duo Lite용은 [따로 있습니다](#retroid-pocket-duo-lite).
 - 본인의 본체와 디스크에서 직접 추출한 BIOS와 게임이 필요합니다.
 
 ## 주요 기능
@@ -68,6 +70,20 @@
 
 <details><summary>파일 확인 · SHA-256</summary><code>b8d3a65b9855cd647da1d45d042c4f3196ca26d2aba6f0336d48add70b19412c</code></details>
 
+### Retroid Pocket Duo Lite
+
+이 기기용 ZIP은 따로 있으며, BananaOS를 쓰는 Duo Lite 전용입니다. 첫 시험판은 0.1.6이고, 설정과 저장 슬롯 문제는 RG DS판과 똑같이 고쳐져 있습니다. 그래픽 드라이버는 시스템의 것을 씁니다.
+
+1. [`2wist-v0.1.6-BananaOS-Duo-Lite.zip`](https://github.com/ievy3/2wist/releases/download/v0.1.6/2wist-v0.1.6-BananaOS-Duo-Lite.zip)을 받으세요. 기기 전원을 끄고 SD카드 1을 꺼냅니다.
+2. PC에서 카드 1의 **데이터 영역**을 엽니다. `2wist` 폴더가 있으면 세이브가 들어 있으니 백업하세요. ZIP 안의 `store` 폴더만 복사해 기존 폴더와 합칩니다.
+3. BIOS와 게임은 위와 같은 폴더에 넣습니다. 카드를 다시 넣고 **앱 → 2wist**를 엽니다. 보이지 않으면 기기를 다시 시작하세요.
+
+> **두 기기의 ZIP을 섞지 마세요.** 다른 기기용 ZIP을 합치면 메뉴 항목이 바뀌어, 맞는 ZIP을 다시 복사할 때까지 2wist가 열리지 않습니다.
+
+BananaOS 0.8.0.42-beta33을 쓰는 Duo Lite 한 대에서 자동 입력으로 시험했습니다. 버튼과 터치, 스피커 소리는 아직 직접 확인하지 못했으니, 안 되는 것이 있으면 [알려 주세요](https://github.com/ievy3/2wist/issues). 설정에서 하는 업데이트는 없습니다. 새 버전은 Duo Lite용 ZIP으로 설치하세요.
+
+[Duo Lite 배포 안내](https://github.com/ievy3/2wist/releases/tag/v0.1.6) · [Duo Lite 파일의 SHA-256](https://github.com/ievy3/2wist/releases/download/v0.1.6/SHA256SUMS-Duo-Lite) · [Duo Lite용 추가 소스](https://github.com/ievy3/2wist/releases/download/v0.1.6/2wist-v0.1.6-BananaOS-Duo-Lite-source.tar.xz)
+
 ## 기본 조작
 
 | 화면 | 버튼 | 동작 |
@@ -92,6 +108,7 @@
 | 코어 연결 규격 | [libretro](https://www.libretro.com) 팀. 코어와 실행기를 잇는 API |
 | 그래픽 드라이버 | [Mesa](https://mesa3d.org)와 Panfrost 기여자들 |
 | 실행기의 바탕 | 같은 제작자의 [Peel](https://github.com/ievy3/Peel) |
+| Duo Lite 화면 출력 | [@rzrbld](https://github.com/rzrbld)의 [Duo Lite 포트](https://github.com/rzrbld/bananaos_duo). 2wist의 Duo Lite 화면 코드가 이것을 바탕으로 합니다 |
 | 시스템 | BananaOS를 만드는 [BananaLinux](https://github.com/Bananalinux/BananaLinux) 프로젝트 |
 | 게임 패치와 제목 | [PCSX2 patches](https://github.com/PCSX2/pcsx2_patches)와 PCSX2 게임 목록의 기여자들 |
 | 표지 (선택해서 내려받기) | xlenore와 기여자들의 [ps2-covers](https://github.com/xlenore/ps2-covers). 2wist에는 표지가 들어 있지 않습니다 |
