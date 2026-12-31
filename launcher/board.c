@@ -18,7 +18,7 @@ enum { OWN_FF = -1, OWN_VOL = -2, OWN_BRI = -3, OWN_DARK = -4, OWN_CAL = -5, OWN
 static int row_opt[sizeof ((struct dash_view *)0)->rows / sizeof ((struct dash_view *)0)->rows[0]];      // which setting each row shows
 static struct gfile set_game, set_all, set_base;                        // this game's own file, the one for all games, the options file of the launch
 static void game_name(char *o, size_t n) { gopt_game_name(game_path, o, n); }
-static void own_path(char *o, size_t n) { char g[300]; game_name(g, sizeof g); snprintf(o, n, "%s/%s.cfg", envs("TWIST_GAMEOPTS", "/data/2wist/options"), g); }
+static void own_path(char *o, size_t n) { char g[300]; own_name(g, sizeof g); snprintf(o, n, "%s/%s.cfg", envs("TWIST_GAMEOPTS", "/data/2wist/options"), g); }
 static void opt_set(const char *k, const char *v) {
     int i = 0; while (i < n_opts && strcmp(opts[i].k, k)) i++;
     if (i == n_opts) { if (n_opts >= 128) return; n_opts++; snprintf(opts[i].k, sizeof opts[i].k, "%s", k); }
@@ -29,12 +29,17 @@ static const char *opt_get(const char *k) {
     for (int i = 0; i < n_told; i++) if (!strcmp(told[i].k, k)) return told[i].v;
     return NULL;
 }
+static const char *opt_listed(int i) { return gopt_listed(i, getenv("TWIST_HALF")); }                // from 2wist.sh
+static const char *opt_value(int i) {
+    const char *v = gfile_get(&set_game, gopts[i].key); if (!v) v = opt_listed(i);
+    return v ? v : gopt_value(i, NULL, &set_all, &set_base);
+}
 static void opt_apply(int i) {                                          // hand the value in force to whoever uses it
     static const struct { const char *key; int bit; } button[] = {{"cross", 0}, {"circle", 8}, {"square", 1}, {"triangle", 9}, {"l1", 10}, {"r1", 11},
         {"l2", 12}, {"r2", 13}, {"l3", 14}, {"r3", 15}, {"select", 2}, {"start", 3}};
     static const struct { const char *src; int bit; } device[] = {{"b", 0}, {"a", 8}, {"y", 1}, {"x", 9}, {"l1", 10}, {"r1", 11},
         {"l2", 12}, {"r2", 13}, {"l3", 14}, {"r3", 15}, {"select", 2}, {"start", 3}, {"none", -1}};
-    const char *k = gopts[i].key, *v = gopt_value(i, &set_game, &set_all, &set_base);
+    const char *k = gopts[i].key, *v = opt_value(i);
     if (strncmp(k, "twist_", 6)) { opt_set(k, v); opts_new = 1; return; }
     if (!strcmp(k, "twist_fps")) fps_on = !strcmp(v, "on");
     else if (!strcmp(k, "twist_dpad")) dpad_mode = !strcmp(v, "rstick") ? 1 : !strcmp(v, "swap") ? 2 : 0;
@@ -64,7 +69,7 @@ static void cal_press(void) {                                           // once 
 static void cal_drop(void) { char p[700]; if (cal_try.phase) { cal_try.phase = 0; return; } stick_cal_drop(&cal_try, &cal, cal_path(p, sizeof p)); cal_told("지움"); }
 static void cal_stop(void) { cal_try.phase = 0; cal_try.word = NULL; }
 static int opt_kept(int i) {                                            // 1 = a file says something about it
-    return gfile_get(&set_game, gopts[i].key) || (!(gopts[i].flags & GOPT_GAME_ONLY) && gfile_get(&set_all, gopts[i].key));
+    return gfile_get(&set_game, gopts[i].key) || opt_listed(i) || (!(gopts[i].flags & GOPT_GAME_ONLY) && gfile_get(&set_all, gopts[i].key));
 }
 static void own_load(void) {                                            // after the general options file: what the player chose, for all games and then for this one
     char p[700]; for (int i = 0; i < n_opts; i++) gfile_set(&set_base, opts[i].k, opts[i].v);
@@ -106,7 +111,7 @@ static void rows_make(void) {                                           // with 
         }
         if (page != s) continue;
         if (!strcmp(k, "twist_ffspeed")) row_live(&n, max, OWN_FF);
-        const char *v = !strcmp(k, "twist_fps") ? fps_on ? "on" : "off" : core && !opt_kept(i) && opt_get(k) ? opt_get(k) : gopt_value(i, &set_game, &set_all, &set_base);
+        const char *v = !strcmp(k, "twist_fps") ? fps_on ? "on" : "off" : core && !opt_kept(i) && opt_get(k) ? opt_get(k) : opt_value(i);
         int at = gopt_index(i, v); struct dash_row *r = &bd.v.rows[n];
         r->name = gopts[i].name; r->hint = gopts[i].hint; r->mine = gfile_get(&set_game, k) != NULL; r->opens = 0; snprintf(r->value, sizeof r->value, "%s", at < 0 ? v : gopts[i].word[at]); row_opt[n++] = i;
         if (!strcmp(k, "twist_ffspeed")) { row_live(&n, max, OWN_VOL); row_live(&n, max, OWN_BRI); row_live(&n, max, OWN_DARK); }
@@ -135,7 +140,7 @@ static void row_change(int row, int dir) {
     case OWN_DARK: board_dark(1); break;
     case OWN_CAL: cal_press(); break;
     default: {
-        const char *k = gopts[i].key, *v = !strcmp(k, "twist_fps") ? fps_on ? "on" : "off" : gopt_value(i, &set_game, &set_all, &set_base);
+        const char *k = gopts[i].key, *v = !strcmp(k, "twist_fps") ? fps_on ? "on" : "off" : opt_value(i);
         if (strncmp(k, "twist_", 6) && !opt_kept(i) && opt_get(k)) v = opt_get(k);
         const char *to = !strcmp(k,"armsx2_bios")?bios_next(sysdir,v,dir):gopt_next(i,v,dir); gfile_set(&set_game, k, to); opt_apply(i); own_save(); say("설정 %s = %s", k, to); }
     }
@@ -287,7 +292,7 @@ static void guide_refresh(int changed) {
         for(int a=0;a<GOPT_VALUES && gopts[i].val[a];a++)
             if(!strcmp(row->value,gopts[i].word[a])) {g.index=a; break;}
         if(gopt_sub(i)==SUB_BUTTONS) g.binding=g.index;
-        const char *ref=gopt_value(i,NULL,&set_all,&set_base);
+        const char *ref=gopt_value(i,NULL,&set_all,opt_listed(i)?NULL:&set_base);
         int b=gopt_index(i,ref);
         g.reference=b<0?ref:ui_text(gopts[i].word[b]);
     }

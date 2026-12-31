@@ -744,7 +744,10 @@ static void audio_stretch(void) {
 static void audio_open(double rate) {
     a_in_rate = rate;
     if (getenv("TWIST_NOAUDIO")) return;
-    if (snd_pcm_open(&pcm, "default", SND_PCM_STREAM_PLAYBACK, SND_PCM_NONBLOCK) < 0) { say("소리 장치를 못 엶"); pcm = NULL; return; }
+    // The list's own sound may still be playing out: that process gives the device back within a second
+    int e = 0, tries = 0; while ((e = snd_pcm_open(&pcm, "default", SND_PCM_STREAM_PLAYBACK, SND_PCM_NONBLOCK)) == -EBUSY && tries < 150) { tries++; usleep(10000); }
+    if (tries) say("소리 장치를 %d ms 기다림", tries * 10);
+    if (e < 0) { say("소리 장치를 못 엶: %s", snd_strerror(e)); pcm = NULL; return; }
     snd_pcm_uframes_t bs = atoi(envs("TWIST_AUDIO_MS", "170")) * 48, per = 480;
     snd_pcm_hw_params_t *hp; snd_pcm_hw_params_alloca(&hp);
     unsigned r = 48000; int ok = 0;
@@ -1163,6 +1166,8 @@ static bool env_cb(unsigned cmd, void *d) {
     case RETRO_ENVIRONMENT_GET_VARIABLE: {
         struct retro_variable *v = d; v->value = NULL;
         for (int i = 0; i < n_opts; i++) if (!strcmp(opts[i].k, v->key)) { v->value = opts[i].v; return true; }
+        // The core keeps what it was told in an ini that all games share: without an answer it would go on with the last game's own setting.
+        for (int i = 0; i < n_told; i++) if (!strcmp(told[i].k, v->key) && told[i].v[0]) { v->value = told[i].v; return true; }
         return false; }
     case RETRO_ENVIRONMENT_GET_INPUT_BITMASKS: return true;
     case RETRO_ENVIRONMENT_SET_MESSAGE: say("[msg] %s", ((struct retro_message *)d)->msg); return true;
@@ -1394,8 +1399,11 @@ static void commit_fb(uint32_t fb) {
 static volatile int state_req;                    // 1 = 저장, 2 = 불러오기
 static size_t (*st_size)(void); static bool (*st_save)(void *, size_t); static bool (*st_load)(const void *, size_t);
 static int state_slot_no(void);                  // 1..10; the first one keeps the old file name
+static void own_name(char *o, size_t n) {         // the name of this game's own files; the list gives another one than the file's to the second of two games that are called the same
+    const char *k = envs("TWIST_KEY", ""); if (*k && !strchr(k, '/')) snprintf(o, n, "%s", k); else gopt_game_name(game_path, o, n);
+}
 static void state_path(char *o, size_t n) {
-    if(!slot_path(o,n,savedir,game_path,state_slot_no())) o[0]=0;
+    char name[300]; own_name(name, sizeof name); if(!slot_path(o,n,savedir,name,state_slot_no())) o[0]=0;
 }
 static int st_busy_;                             // a state is being written
 struct st_job { void *buf; size_t size; char path[1024], tmp[1032]; };

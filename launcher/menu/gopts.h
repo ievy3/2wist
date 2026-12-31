@@ -155,6 +155,9 @@ static inline const char *gopt_value(int i, const struct gfile *game, const stru
     if (!v && base) v = gfile_get(base, gopts[i].key);
     return v ? v : gopts[i].def;
 }
+// What the list says about half drawing for one game ("skip pictures", "half pictures"): less than the game's own settings, more than those for all games.
+// Its options file must not speak for the other games then: no base for the word on all games.
+static inline const char *gopt_listed(int i, const char *half) { return half && *half && !strcmp(gopts[i].key, "armsx2_half_drawing") ? half : NULL; }
 static inline int gopt_index(int i, const char *v) {                    // place of v among the values, -1 = not one of them
     for (int k = 0; k < GOPT_VALUES && gopts[i].val[k]; k++) if (!strcmp(v, gopts[i].val[k])) return k;
     return -1;

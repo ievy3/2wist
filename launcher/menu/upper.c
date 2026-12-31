@@ -339,7 +339,8 @@ void upper_change(int once) {
     static char game_was[1100]; struct game *g = chosen(); char p[COVER_PATH] = "", id[1100]; double gap = now_s - change_at;
     if (g) cover_path(g, p, sizeof p);
     snprintf(id, sizeof id, "%s", g ? g->path : ""); int other = strcmp(id, game_was) != 0; if (other) { memcpy(game_was, id, sizeof game_was); change_at = now_s; }
-    if (other || !shown) {
+    static char no_was[12]; int read = g && strcmp(no_was, g->number); if (g) memcpy(no_was, g->number, sizeof no_was);       // now that the number is known its files may have another name
+    if (other || !shown || read) {
         slots=(struct slot_info){0};
         slots_at=g?now_s+REST:-1;
     }
@@ -386,7 +387,7 @@ int upper_tick(double *wake) {
         if (now_s < slots_at) WAKE(slots_at);
         else {
             slots_at=-1;
-            if (chosen()) slots=slot_info_read(home,chosen()->path);
+            if (chosen()) { char name[300]; game_key(chosen(),0,name,sizeof name); slots=slot_info_read(home,name); }
             d=1;
         }
     }

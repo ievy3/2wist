@@ -6,14 +6,14 @@ export TWIST_HOME=${TWIST_HOME:-/data/2wist}
 M=$(cd "$(dirname "$0")" && pwd) A=${TWIST_APP:-$TWIST_HOME/app} L=$TWIST_HOME/log
 if [ "$1" = --play ]; then
 	C=$2
-	game= how= title= slot=
-	{ IFS= read -r game; IFS= read -r how; IFS= read -r title; IFS= read -r slot; } <"$C"
+	game= how= title= slot= key=
+	{ IFS= read -r game; IFS= read -r how; IFS= read -r title; IFS= read -r slot; IFS= read -r key; } <"$C"
 	export TWIST_RESUME="$slot" TWIST_TITLE="$title"	# for the dashboard on the lower panel
+	export TWIST_KEY="$key" TWIST_HALF=	# the name of the game's own files; what the list says about half drawing for this game
 	[ -f "$game" ] || exit 1
 	case $how in
-	half) cfg=half.cfg ;;
-	noskip) # run-2wist.sh leaves out pictures only with the options file named normal.cfg: the same options under another name
-		cfg=../menu-noskip.cfg; cmp -s "$A/normal.cfg" "$A/$cfg" || cp "$A/normal.cfg" "$A/$cfg" || cfg=normal.cfg ;;
+	half) cfg=half.cfg TWIST_HALF=off ;;
+	noskip) cfg=normal.cfg TWIST_HALF=off ;;
 	*) cfg=normal.cfg ;;
 	esac
 	exec sh "$A/run-2wist.sh" "$game" "$cfg"

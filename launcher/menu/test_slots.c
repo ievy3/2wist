@@ -14,7 +14,7 @@ static void fixture(const char *name, time_t date,int data) {
 }
 int main(void) {
     char root[]="/tmp/2wist-slots-XXXXXX";
-    const char *game="/data/roms/ps2/별밤.v1.chd";
+    const char *game="별밤.v1";                      // a dot in the name is not an ending
     assert(mkdtemp(root) && !chdir(root) && !mkdir("save",0700));
     assert(!slot_info_read(root,game).latest);
     fixture("save/별밤.v1.state",10,1);
@@ -24,7 +24,7 @@ int main(void) {
     fixture("save/별밤.v1.7.state",88,0);
     struct slot_info s=slot_info_read(root,game);
     assert(s.latest==3 && s.modified==30 && s.filled==517);
-    assert(!slot_info_read(root,"other.iso").filled);
+    assert(!slot_info_read(root,"other").filled);
     assert(!unlink("save/별밤.v1.3.state"));
     assert(slot_info_read(root,game).latest==10);
     assert(!unlink("save/별밤.v1.10.state"));

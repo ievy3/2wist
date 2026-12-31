@@ -1,6 +1,7 @@
 // The player's files and games: finding them, their titles, numbers, covers and play times.
 #define _GNU_SOURCE
 #include "cover.h"
+#include "gopts.h"
 #include "menu_i.h"
 #include "search.h"
 #include <ctype.h>
@@ -24,6 +25,7 @@ int by_file, auto_covers, told_covers;
 struct list favs, recents; static struct list titles, aliases, options, played;   // lines of the player's files, kept as they are
 static struct list dropped;                                             // list/no-cover.txt: numbers whose cover the player has deleted
 static struct list numbers;                                             // list/numbers.txt: number TAB size TAB date TAB path
+static struct list names;                                               // list/names.txt: name TAB number TAB size TAB path, see game_key()
 
 void list_add(struct list *l, const char *s) {
     if (l->n == l->cap) { int c = l->cap ? l->cap * 2 : 32; char **p = realloc(l->s, c * sizeof *p); if (!p) return; l->s = p; l->cap = c; }
@@ -70,6 +72,7 @@ static int save_now(int what) {                                         // retur
     if (what & SAVE_OPTIONS && !list_save(&options, "options.txt")) bad |= SAVE_OPTIONS;
     if (what & SAVE_NUMBERS) { snprintf(p, sizeof p, "%s/list", home); mkdir(p, 0755); if (!list_save(&numbers, "list/numbers.txt")) bad |= SAVE_NUMBERS; }
     if (what & SAVE_DROPPED) { snprintf(p, sizeof p, "%s/list", home); mkdir(p, 0755); if (!list_save(&dropped, "list/no-cover.txt")) bad |= SAVE_DROPPED; }
+    if (what & SAVE_NAMES) { snprintf(p, sizeof p, "%s/list", home); mkdir(p, 0755); if (!list_save(&names, "list/names.txt")) bad |= SAVE_NAMES; }
     if (what & SAVE_CFG && *menu_cfg) { snprintf(p, sizeof p, "%s/menu.cfg", home); if (!save_text(p, menu_cfg, strlen(menu_cfg))) bad |= SAVE_CFG; }
     return bad;
 }
@@ -370,10 +373,97 @@ int ids_read(void) {
     for (ssize_t i = 0; i < n && l + 1 < sizeof id_line; i++) { id_line[l++] = b[i]; id_line[l] = 0; }
     char *e = strchr(id_line, '\n'); if (!e) return -1;
     *e = 0; id_deaths = 0;
-    if (of >= 0 && number_ok(id_line)) { ids_new = 1; strcpy(games[of].number, id_line); if (*id_line != '-') { title_set(&games[of]); hit = of; } }        // "?" = cannot be read now: asked again at the next start
+    if (of >= 0 && number_ok(id_line)) { ids_new = 1; strcpy(games[of].number, id_line); hit = of; if (*id_line != '-') title_set(&games[of]); }        // "?" = cannot be read now: asked again at the next start
     *id_path = *id_line = 0; return hit;
 }
 void ids_stop(void) { id_end_now(); numbers_note(); }
+static int number_wait(struct game *g) {                                // its number now, before anything else; 1 = it is known
+    if (strcmp(id_path, g->path)) {
+        if (ids_off || g->asked) return 0;
+        for (int i = 0; i < n_games; i++) if (*id_path && !strcmp(games[i].path, id_path)) games[i].asked = 0;       // its turn comes again
+        id_end_now(); g->asked = 1; if (!id_ask(g->path)) return 0;
+    }
+    struct pollfd p = {.events = POLLIN}; while (*id_path && (p.fd = id_from, poll(&p, 1, 3000) > 0)) ids_read();
+    if (*id_path) id_end_now();
+    return *g->number != 0;
+}
+
+// ---------------------------------------------------------------- the name of a game's own files
+// It is the name of the game's file without folder and ending, as it always was. But two games in different folders, or on two cards that take
+// turns, may have the same one: the first keeps it, the other gets a name of its own. list/names.txt notes who has which name, so that it stays
+// when a card is out, a game moves or its file is made smaller. A game with the same number is the same game, wherever it is.
+struct owner { char name[300], no[12]; unsigned long long size; const char *path; };
+static int owner_read(const char *l, struct owner *o) {
+    int at = 0; if (sscanf(l, "%299[^\t]\t%11[^\t]\t%llu%n", o->name, o->no, &o->size, &at) != 3 || !at || l[at] != '\t') return 0;
+    o->path = l + at + 1; return *o->path == '/';
+}
+static int number_known(const char *s) { return number_ok(s) && *s != '-'; }
+static int owner_is(struct owner *o, struct game *g, int sure) {        // 0 = another game; the more, the surer that it is this one
+    int here = !strcmp(o->path, g->path); struct game *t = NULL; for (int i = 0; i < n_games && !here; i++) if (!strcmp(games[i].path, o->path)) t = &games[i];
+    if (t && t->size == o->size && !number_known(o->no)) { if (sure && !*t->number) number_wait(t); memcpy(o->no, t->number, sizeof o->no); }
+    if (number_ok(o->no) && number_ok(g->number) && strcmp(o->no, g->number)) return 0;      // one that has no number is not the one that has one, either
+    int both = number_known(o->no) && number_known(g->number);
+    if (o->size == g->size) return here ? 5 : 4;
+    if (here || both) return 3;
+    size_t d = strrchr(o->path, '/') - o->path + 1;                     // no numbers: it has gone, so it was moved or made into another format, or it lies beside it in another format
+    return !t || (!strncmp(o->path, g->path, d) && !strchr(g->path + d, '/'));
+}
+static void owner_note(struct game *g, const char *name) {
+    char *l, no[12] = "?"; struct owner o; if (*g->number) memcpy(no, g->number, sizeof no);
+    for (int i = 0; i < names.n && !*g->number; i++) if (owner_read(names.s[i], &o) && !strcmp(o.path, g->path) && o.size == g->size && number_ok(o.no)) memcpy(no, o.no, sizeof no);      // not to be read this time, but known
+    if (asprintf(&l, "%s\t%s\t%llu\t%s", name, no, (unsigned long long)g->size, g->path) < 0) return;
+    for (int i = names.n - 1; i >= 0; i--) {
+        if (!owner_read(names.s[i], &o) || strcmp(o.path, g->path) || !owner_is(&o, g, 0) || (o.size != g->size && (!number_known(o.no) || !number_known(g->number)))) continue;       // the last: perhaps a game on another card
+        if (!strcmp(names.s[i], l)) { free(l); return; }
+        list_drop(&names, i);
+    }
+    list_add(&names, l); free(l); save_later(SAVE_NAMES);
+}
+static int base_is(const char *path, const char *base) { char b[300]; gopt_game_name(path, b, sizeof b); return !strcmp(b, base); }
+static int name_used(const char *name) {
+    struct owner o; for (int i = 0; i < names.n; i++) if (owner_read(names.s[i], &o) && !strcmp(o.name, name)) return 1;
+    for (int i = 0; i < n_games; i++) if (base_is(games[i].path, name)) return 1;
+    return 0;
+}
+void game_key(struct game *g, int sure, char *o, size_t n) {
+    static char away_path[1100]; static struct game away;
+    char base[300], name[340]; struct owner r, own = {0}; struct game *first; int best, used, is, noted = 0; gopt_game_name(g->path, base, sizeof base);
+    if (sure && !*g->number) number_wait(g);
+    best = used = 0; first = NULL; int64_t last = g->last;
+    for (int i = 0; i < names.n; i++) {
+        if (!owner_read(names.s[i], &r)) continue;
+        noted |= !strcmp(r.path, g->path); used |= !strcmp(r.name, base); if (base_is(r.path, base) && (is = owner_is(&r, g, sure)) > best) { best = is; own = r; }
+    }
+    for (int i = 0; best == 1 && i < names.n; i++) if (owner_read(names.s[i], &r) && !strcmp(r.name, own.name) && !owner_is(&r, g, sure)) best = 0;       // it only might be this one, and another game that is here has the name
+    // Nobody has been noted, but different games have shared the name until now: it stays with the one that was started last
+    for (int i = 0; i < n_games && !best && !used; i++) {
+        struct game *t = &games[i]; if (t == g || !base_is(t->path, base)) continue;
+        r = (struct owner){.size = t->size, .path = t->path}; memcpy(r.no, t->number, sizeof r.no);
+        if (owner_is(&r, g, sure)) { if (t->last > last) last = t->last; } else if (!first || t->last > first->last) first = t;
+    }
+    for (int i = 0; i < played.n && !best && !used; i++) {              // its card may be out: played.txt knows when it was started, numbers.txt what it is
+        char q[1100]; long long secs, when, size; int k = strcspn(played.s[i], "\t"), here = 0; if (k >= (int)sizeof q || sscanf(played.s[i] + k, "\t%lld\t%lld", &secs, &when) != 2) continue;
+        memcpy(q, played.s[i], k); q[k] = 0; for (int j = 0; j < n_games; j++) here |= !strcmp(games[j].path, q);
+        if (here || *q != '/' || !base_is(q, base)) continue;
+        r = (struct owner){.path = q}; if ((k = number_line(q)) >= 0 && sscanf(numbers.s[k], "%11[^\t]\t%lld", r.no, &size) == 2) r.size = size;
+        if (owner_is(&r, g, sure)) { if (when > last) last = when; }
+        else if (!first || when > first->last) { away = (struct game){.path = strcpy(away_path, q), .size = r.size, .last = when}; if (number_ok(r.no)) memcpy(away.number, r.no, sizeof away.number); first = &away; }
+    }
+    if (first && (last > first->last || (last == first->last && strcmp(g->path, first->path) < 0))) first = NULL;
+    if (best) snprintf(name, sizeof name, "%s", own.name);
+    else if (!used && !first) snprintf(name, sizeof name, "%s", base);
+    else {
+        int k = strlen(base), i = number_known(g->number) ? 1 : 2; if (k > 200) for (k = 200; k > 0 && (base[k] & 0xc0) == 0x80; ) k--;       // the endings must fit, too
+        do { if (i == 1) snprintf(name, sizeof name, "%.*s [%s]", k, base, g->number); else snprintf(name, sizeof name, "%.*s (%d)", k, base, i); i++; } while (name_used(name));
+    }
+    snprintf(o, n, "%s", name); if (!sure) return;
+    if (first) owner_note(first, base);
+    if (!best && !noted && g->has_time && strcmp(name, base)) {         // played before anybody was noted: the settings under the old name were its own as well
+        static struct gfile f; char p[700]; snprintf(p, sizeof p, "%s/options/%s.cfg", home, base); gfile_load(&f, p);
+        snprintf(p, sizeof p, "%s/options/%s.cfg", home, name); if (f.n && access(p, F_OK)) gfile_save(&f, p);
+    }
+    owner_note(g, name);
+}
 
 // ---------------------------------------------------------------- covers in the player's folders: covers/ first, then covers/got/
 static struct list own_covers, got_covers, bad_covers, missing;    // own, got: file names; missing: number TAB when it was asked for
@@ -485,12 +575,12 @@ void games_scan(void) {
     if (n_games) qsort(games, n_games, sizeof *games, by_title);
 }
 void data_open(void) {
-    table_open(); list_load(&favs, "favorites.txt"); list_load(&recents, "recent.txt"); list_load(&options, "options.txt"); list_load(&played, "played.txt"); list_load(&numbers, "list/numbers.txt"); list_load(&dropped, "list/no-cover.txt");
+    table_open(); list_load(&favs, "favorites.txt"); list_load(&recents, "recent.txt"); list_load(&options, "options.txt"); list_load(&played, "played.txt"); list_load(&numbers, "list/numbers.txt"); list_load(&dropped, "list/no-cover.txt"); list_load(&names, "list/names.txt");
     if (numbers.n) qsort(numbers.s, numbers.n, sizeof *numbers.s, by_path);
     covers_list(); games_scan();
 }
 void data_close(void) {
-    ids_stop(); saves_finish(); games_free(); struct list *all[] = {&favs, &recents, &titles, &aliases, &options, &played, &numbers, &id_failed, &own_covers, &got_covers, &bad_covers, &missing, &dropped};
+    ids_stop(); saves_finish(); games_free(); struct list *all[] = {&favs, &recents, &titles, &aliases, &options, &played, &numbers, &id_failed, &own_covers, &got_covers, &bad_covers, &missing, &dropped, &names};
     for (size_t i = 0; i < sizeof all / sizeof *all; i++) list_free(all[i]);
     if (table) munmap((void *)(uintptr_t)table, table_n);
     table = NULL; table_n = 0; ids_off = id_deaths = 0;

@@ -50,7 +50,7 @@ void list_load(struct list *l, const char *name);                       // name 
 int list_save(const struct list *l, const char *name);
 int save_text(const char *path, const char *s, size_t n);
 // A memory card can take its time, and neither the keys nor a moving picture may wait for it: a process of its own writes the files.
-enum { SAVE_FAVS = 1, SAVE_RECENT = 2, SAVE_OPTIONS = 4, SAVE_NUMBERS = 8, SAVE_CFG = 16, SAVE_DROPPED = 32 };
+enum { SAVE_FAVS = 1, SAVE_RECENT = 2, SAVE_OPTIONS = 4, SAVE_NUMBERS = 8, SAVE_CFG = 16, SAVE_DROPPED = 32, SAVE_NAMES = 64 };
 void save_later(int what);                                              // SAVE_...: these have changed; written with the next saves_step()
 void saves_step(void);                                                  // once in every round of the main loop
 int saves_fd(void);                                                     // becomes readable when the process is done; -1 = none
@@ -65,6 +65,7 @@ int game_display_name(const struct game *game,const char *name);
 int game_delete_file(const struct game *game);
 void game_titles(void);                                                 // after a change of language or of the title setting
 void option_write(const struct game *g);
+void game_key(struct game *g, int sure, char *o, size_t n);             // the name of its own files, options/<name>.cfg and save/<name>.state. sure = they are about to be used: note who has the name
 int ids_step(int near);                                                 // read the next unknown number, the ones around place near first; 1 = busy
 int ids_fd(void);
 int ids_read(void);                                                     // an answer has come: the game that got its number, -1 = none
@@ -114,7 +115,7 @@ void update_progress(canvas *c);
 
 // ---------------------------------------------------------------- the upper panel (upper.c)
 struct game *chosen(void);
-int resume_begin(const char *game);
+int resume_begin(const char *name);
 void resume_clear(void);
 int resume_slot(void);
 int resume_preview(void);

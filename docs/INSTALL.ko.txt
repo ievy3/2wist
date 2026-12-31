@@ -1,4 +1,4 @@
-2wist 0.1.2 - BananaOS를 쓰는 RG DS용 시험판
+2wist - BananaOS를 쓰는 RG DS용 시험판
 
 설치
 1. 기기를 끄고 SD카드 1의 데이터 영역을 PC에서 엽니다. roms와 banana 폴더가 있는 곳입니다.

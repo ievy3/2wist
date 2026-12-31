@@ -47,7 +47,7 @@ static struct keyboard kb;
 static int as_covers;                                                   // the games are shown as covers, not as rows
 static int alternate_layout;
 static int filtered;
-static char g_path[1024];                                               // the game whose settings are open
+static char g_path[1024], g_name[300];                                  // the game whose settings are open, and the name of its files
 static int s_row, ask_auto;                                             // row in the settings; ask_auto = the question came from the switch, not from "Get covers"
 static int auto_update = 1, update_asked, u_row, u_sure;                 // u_... = the update page: its row, and "restore" was pressed once
 static int volume = 50, sounds;                                         // of the list's own sounds in percent, 0 = off; sounds = how many there were
@@ -175,8 +175,9 @@ void menu_launch_error(canvas *c) {
     if(told.why) told_draw(c);
 }
 int menu_choice(const char *file) {
-    struct game *g = chosen(); char b[1100 + TITLE_MAX]; if (!g) return 0;
-    snprintf(b, sizeof b, "%s\n%s\n%s\n%d\n", g->path, g->half && g->can_half ? "half" : g->skip_off ? "noskip" : "normal", g->title, resume_slot());
+    struct game *g = chosen(); char b[1400 + TITLE_MAX], name[300]; if (!g) return 0;
+    game_key(g, 1, name, sizeof name); saves_finish();
+    snprintf(b, sizeof b, "%s\n%s\n%s\n%d\n%s\n", g->path, g->half && g->can_half ? "half" : g->skip_off ? "noskip" : "normal", g->title, resume_slot(), name);
     return save_text(file, b, strlen(b));
 }
 
@@ -234,7 +235,8 @@ static int play(void) {
     struct game *g = chosen(); if (!g) return ACT_NONE;
     if (access(g->path, R_OK)) { menu_rescan(); return ACT_NONE; }      // the card was taken out
     if (!bios_ready()) { bios_open(); return ACT_NONE; }                // before anything else is asked
-    if (at!=AT_RESUME && resume_begin(g->path)) {
+    char name[300]; game_key(g, 1, name, sizeof name);
+    if (at!=AT_RESUME && resume_begin(name)) {
         at=AT_RESUME; dirty|=UPPER|LOWER; return ACT_NONE;
     }
     ids_stop(); fetch_stop(); update_stop();
@@ -403,13 +405,13 @@ static void get_covers(void) {
     else if (helpers == 2 && missing_covers()) { if (told_covers) fetch_start(0); else { at = AT_ASK; ask_auto = 0; } }
 }
 // ---------------------------------------------------------------- the settings a game runs with (gopts.h); the dashboard changes the same files
-static struct gfile g_own, g_all, g_base;                                       // the chosen game's file and the one for all games
+static struct gfile g_own, g_all, g_base, g_norm;                                       // the chosen game's file and the one for all games
 static int g_row, g_top, g_shared, g_cat, g_sub, g_up, g_n, g_list[GOPTS + 1];     // G_CAL = the calibration of the sticks, which is a file of its own (stick_cal.h); g_shared = the list for all games is shown; g_list = entries of gopts[], or -s = the row that opens page s; g_up = that row
 enum { G_CAL = -100 };
 static struct stick_cal cal; static struct stick_try cal_try;
 static float live_axes[4]; static int raw_axes[4]; static unsigned live_sticks;  // as the player's calibration makes them; as the device says
 static const char *cal_path(char *p, size_t n) { snprintf(p, n, "%s/stick.cfg", home); return p; }
-static void game_file(char *o, size_t n) { char name[300]; gopt_game_name(g_path, name, sizeof name); snprintf(o, n, "%s/options/%s.cfg", home, name); }
+static void game_file(char *o, size_t n) { snprintf(o, n, "%s/options/%s.cfg", home, g_name); }
 static int g_here(int i) { return gopt_cat(i) == g_cat && (!g_shared || !(gopts[i].flags & GOPT_GAME_ONLY)); }
 static void g_fill(void) {
     int made = 0; g_n = 0;
@@ -429,10 +431,11 @@ static void g_fill(void) {
 }
 static void g_open(void) {
     struct game *g = chosen(); if (!g) return;
-    char p[700]; snprintf(g_path, sizeof g_path, "%s", g->path); game_file(p, sizeof p); gfile_load(&g_own, p);
+    char p[700]; snprintf(g_path, sizeof g_path, "%s", g->path); game_key(g, 1, g_name, sizeof g_name); game_file(p, sizeof p); gfile_load(&g_own, p);
     snprintf(p, sizeof p, "%s/global.cfg", home); gfile_load(&g_all, p);
     snprintf(p,sizeof p,"%s/app/%s.cfg",home,g->can_half && g->half?"half":"normal");
     gfile_load(&g_base,p);
+    snprintf(p,sizeof p,"%s/app/normal.cfg",home); gfile_load(&g_norm,p);
     stick_cal_load(&cal, cal_path(p, sizeof p)); cal_try = (struct stick_try){0};
     at = AT_GAME; g_row = g_top = g_shared = g_cat = g_sub = 0; g_fill();
 }
@@ -449,7 +452,15 @@ static int g_mine(int i) {
 }
 static void g_enter(int s) { g_up = g_row; g_sub = s; g_row = g_top = 0; g_fill(); }
 static void g_leave(void) { g_sub = 0; g_row = g_up; g_top = 0; g_fill(); }
-static const char *g_value(int i) { return gopt_value(i, g_shared ? NULL : &g_own, &g_all, &g_base); }
+static const char *g_listed(int i) {                                     // 2wist.sh gives the game the same word, opt_value() in board.c reads it
+    const struct game *g = chosen();
+    return gopt_listed(i, !g ? NULL : g->half && g->can_half ? "off" : g->skip_off ? "off" : NULL);
+}
+static const char *g_value(int i) {
+    if (g_shared) return gopt_value(i, NULL, &g_all, &g_norm);
+    const char *w = g_mine(i) ? NULL : g_listed(i);
+    return w ? w : gopt_value(i, &g_own, &g_all, &g_base);
+}
 static void g_change(int by) {
     int i=g_list[g_row];
     if (i==G_CAL) {
@@ -1248,7 +1259,7 @@ int menu_guide(canvas *c) {
         g.name=ui_text(gopts[i].name); g.hint=ui_text(gopts[i].hint);
         g.value=g.index<0?v:ui_text(gopts[i].word[g.index]);
         if (gopt_sub(i)==SUB_BUTTONS) g.binding=g.index;
-        const char *base=g_shared || (gopts[i].flags&GOPT_GAME_ONLY)?gopts[i].def:gopt_value(i,NULL,&g_all,&g_base);
+        const char *base=g_shared || (gopts[i].flags&GOPT_GAME_ONLY)?gopts[i].def:gopt_value(i,NULL,&g_all,g_listed(i)?NULL:&g_base);
         int b=gopt_index(i,base);
         g.reference=b<0?base:ui_text(gopts[i].word[b]);
         if (menu_stick_view())

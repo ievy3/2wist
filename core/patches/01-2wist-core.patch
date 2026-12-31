@@ -1599,7 +1599,7 @@ index c2d922915c66db47971645e32213dd2c507c2bb4..e142d13f80ec5e9bd3137a73a80c5df1
  				Console.WriteLn(fmt::format("E2ISPILL: items={} max_depth={}", IopThread::g_thread.E2ISpillTotal(), IopThread::g_thread.E2ISpillMax()));
  				if (IopThread::LockstepSkewHolds() && IopThread::g_thread.LockstepSkew() > 0)
 diff --git a/pcsx2-libretro/Main.cpp b/pcsx2-libretro/Main.cpp
-index 1193679bfae02b571256b7b7c57f5f11b10044fa..c440daea91ff853b55a7eea7b75891c280653803 100644
+index 1193679bfae02b571256b7b7c57f5f11b10044fa..adeab88fa1f0ca5f5f95c6ca88d74536e5f55c29 100644
 --- a/pcsx2-libretro/Main.cpp
 +++ b/pcsx2-libretro/Main.cpp
 @@ -19,6 +19,7 @@
@@ -1813,6 +1813,15 @@ index 1193679bfae02b571256b7b7c57f5f11b10044fa..c440daea91ff853b55a7eea7b75891c2
  RETRO_API void retro_set_controller_port_device(unsigned port, unsigned device)
  {
  }
+@@ -1891,7 +2015,7 @@ RETRO_API bool retro_load_game(const struct retro_game_info* game)
+ 	{
+ 		params.source_type = CDVD_SourceType::NoDisc;
+ 	}
+-	params.fast_boot = true;
++	// params.fast_boot stays empty: the Fast Boot option (EmuCore/EnableFastBoot) decides.
+ 
+ 	s_shutdown_requested.store(false, std::memory_order_release);
+ 
 @@ -2203,6 +2327,10 @@ RETRO_API void retro_unload_game(void)
  
  RETRO_API void retro_run(void)

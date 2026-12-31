@@ -10,12 +10,5 @@ export TWIST_LAYOUT=single TWIST_BOTTOM=dash TWIST_GAMEOPTS=$S/options TWIST_SEG
 export mesa_glthread=true PAN_JM_OVERLAP=1 PAN_BO_KEEP_MAP=1 PAN_BO_CACHE_NO_LABEL=1 PAN_AFBC_PARTIAL_TO_TILED=8
 export PAN_GLTHREAD_SAFE=1 PAN_GLTHREAD_KEEP_RANGE=1 PAN_GLTHREAD_ASYNC_FENCE=1 ARMSX2_VSYNC_CLOCK=60
 . "$P/switches.env"		# the measured set, made by make-switches.py; half drawing and the pixel method are core options (settings page)
-# One setting of the core has no option of its own: it goes into the core's own file, once
-I=$S/system/pcsx2/inis/armsx2-libretro.ini K=iopThreadDeferSif
-if ! grep -q "^$K = true" "$I" 2>/dev/null; then
-	mkdir -p "${I%/*}"
-	if grep -q '^\[EmuCore/Speedhacks\]' "$I" 2>/dev/null; then sed "/^$K *=/d; s|^\[EmuCore/Speedhacks\].*|&\n$K = true|" "$I" >"$I.new" && mv "$I.new" "$I"
-	else printf '[EmuCore/Speedhacks]\n%s = true\n' "$K" >>"$I"; fi
-fi
 [ -f "$S/log/2wist.log" ] && mv -f "$S/log/2wist.log" "$S/log/2wist-prev.log"
 exec "$P/2wist" "$P/armsx2_libretro.so" "$1" </dev/null >"$S/log/stdout.txt" 2>&1

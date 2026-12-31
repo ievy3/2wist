@@ -23,9 +23,9 @@ void resume_clear(void) {
     free(big); big=NULL; big_index=-1;
     count=current=first=normal=0; move_start=-1;
 }
-int resume_begin(const char *game) {
+int resume_begin(const char *name) {
     resume_clear();
-    struct slot_info s=slot_info_read(home,game);
+    struct slot_info s=slot_info_read(home,name);
     char dir[512];
     snprintf(dir,sizeof dir,"%s/save",home);
     for(int i=0;i<10;i++) if(s.filled&(1u<<i)) {
@@ -33,7 +33,7 @@ int resume_begin(const char *game) {
         while(j && entry[j-1].stamp<s.dates[i]) { entry[j]=entry[j-1]; --j; }
         struct entry *e=&entry[j];
         *e=(struct entry){.slot=i+1,.stamp=s.dates[i]};
-        slot_path(e->path,sizeof e->path,dir,game,i+1);
+        slot_path(e->path,sizeof e->path,dir,name,i+1);
         struct tm tm;
         if(localtime_r(&e->stamp,&tm)){
             strftime(e->date,sizeof e->date,language==KOREAN?"%Y년 %m월 %d일  %H:%M":"%Y-%m-%d  %H:%M",&tm);

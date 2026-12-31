@@ -1,4 +1,4 @@
-2wist 0.1.2 - test version for the RG DS on BananaOS
+2wist - test version for the RG DS on BananaOS
 
 Install
 1. Switch the handheld off and open the data partition of card 1 on a PC (the one with the folders "roms" and "banana").
