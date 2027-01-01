@@ -2,7 +2,7 @@
 
 # 2wist user guide
 
-For version 0.1.8 · [Install](../README.md#install) · [Release notes](releases/v0.1.8.md)
+For version 0.1.9 · [Install](../README.md#install) · [Release notes](releases/v0.1.9.md)
 
 [First start](#first-start) · [Game list](#game-list) · [During a game](#during-a-game) · [Settings](#settings) · [Sticks and buttons](#sticks-and-buttons) · [Covers](#covers) · [Saves and backup](#saves-and-backup) · [Troubleshooting](#troubleshooting)
 

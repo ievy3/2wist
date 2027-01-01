@@ -3,7 +3,7 @@
 <p align="center"><img src="assets/banner.svg" width="100%" alt="2wist，适用于 RG DS 系列的 PS2 模拟器，开发中"></p>
 
 <p align="center">
-  <a href="https://github.com/ievy3/2wist/releases/tag/v0.1.8"><img src="https://img.shields.io/badge/版本-0.1.8-FF4562" alt="版本: 0.1.8"></a>
+  <a href="https://github.com/ievy3/2wist/releases/tag/v0.1.9"><img src="https://img.shields.io/badge/版本-0.1.9-FF4562" alt="版本: 0.1.9"></a>
   <a href="https://github.com/ievy3/2wist/releases"><img src="https://img.shields.io/github/downloads/ievy3/2wist/total?label=%E4%B8%8B%E8%BD%BD&amp;color=7C62BE&amp;cacheSeconds=3600" alt="下载"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/许可证-GPL--3.0--or--later-2A1A52" alt="许可证: GPL-3.0-or-later"></a>
 </p>
@@ -12,9 +12,9 @@
 
 <p align="center"><sub>独立项目，与 Sony Interactive Entertainment、Anbernic 和 Retroid 无关。不包含任何游戏或 BIOS。</sub></p>
 
-<p align="center"><strong>0.1.8</strong> · RG DS 测试版 · 已在 BananaOS 0.8.3 上测试</p>
+<p align="center"><strong>0.1.9</strong> · RG DS 测试版 · 已在 BananaOS 0.8.3 上测试</p>
 
-<p align="center"><a href="https://github.com/ievy3/2wist/releases/download/v0.1.8/2wist-v0.1.8-BananaOS-RG-DS.zip"><strong>下载</strong></a> · <a href="#安装">安装</a> · <a href="docs/guide.zh-CN.md">使用说明</a> · <a href="docs/releases/v0.1.8.zh-CN.md">版本说明</a></p>
+<p align="center"><a href="https://github.com/ievy3/2wist/releases/download/v0.1.9/2wist-v0.1.9-BananaOS-RG-DS.zip"><strong>下载</strong></a> · <a href="#安装">安装</a> · <a href="docs/guide.zh-CN.md">使用说明</a> · <a href="docs/releases/v0.1.9.zh-CN.md">版本说明</a></p>
 
 <p align="center"><strong>Retroid Pocket Duo Lite</strong> · 首个测试版 0.1.6 · <a href="https://github.com/ievy3/2wist/releases/download/v0.1.6/2wist-v0.1.6-BananaOS-Duo-Lite.zip"><strong>下载</strong></a> · <a href="#retroid-pocket-duo-lite">安装</a></p>
 
@@ -61,14 +61,14 @@
 
 ## 安装
 
-1. 下载 [`2wist-v0.1.8-BananaOS-RG-DS.zip`](https://github.com/ievy3/2wist/releases/download/v0.1.8/2wist-v0.1.8-BananaOS-RG-DS.zip)。关闭掌机电源，取出 SD 卡 1。
+1. 下载 [`2wist-v0.1.9-BananaOS-RG-DS.zip`](https://github.com/ievy3/2wist/releases/download/v0.1.9/2wist-v0.1.9-BananaOS-RG-DS.zip)。关闭掌机电源，取出 SD 卡 1。
 2. 在 PC 上打开卡 1 的**数据分区**，也就是包含 `roms` 和 `banana` 文件夹的分区。把 ZIP 中的 `2wist` 和 `store` 文件夹复制到最上层，并与已有文件夹合并。
 3. 将 BIOS（`.bin`）放入 `roms/ps2/bios`，将游戏放入 `roms/ps2`，卡 1 或卡 2 均可。支持 CHD、ISO、CSO、BIN 和 IMG。
 4. 装回 SD 卡并开机，打开**应用 → 2wist**。如果没有出现，请重启掌机。
 
 > **已经有 `2wist` 文件夹？** 存档就在里面，请不要删除。先备份，再直接覆盖。
 
-<details><summary>校验文件 · SHA-256</summary><code>95d065fed1592f4d382af6bd5bf08aa98cea08991211c2f83a9f1bd7f61a7de3</code></details>
+<details><summary>校验文件 · SHA-256</summary><code>3c516681de958235086adf90c7332fe3ebba567a28877aa94fbc2576cccd2140</code></details>
 
 ### Retroid Pocket Duo Lite
 
@@ -108,6 +108,6 @@
 
 2wist 是自由软件，采用 [GNU GPL 第 3 版或更高版本](LICENSE)。第三方组件遵循各自的许可证，详见[第三方组件](THIRD_PARTY.md)。
 
-[构建](docs/build.md) · [核心修改](core) · [驱动修改](drivers/mesa) · [启动器](launcher) · [源代码包](https://github.com/ievy3/2wist/releases/download/v0.1.8/2wist-v0.1.8-source.tar.xz)
+[构建](docs/build.md) · [核心修改](core) · [驱动修改](drivers/mesa) · [启动器](launcher) · [源代码包](https://github.com/ievy3/2wist/releases/download/v0.1.9/2wist-v0.1.9-source.tar.xz)
 
 <sub>PlayStation 和 PS2 是 Sony Interactive Entertainment 的商标。</sub>
