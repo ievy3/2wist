@@ -100,26 +100,14 @@ BananaOS 0.8.0.42-beta33을 쓰는 Duo Lite 한 대에서 자동 입력으로 �
 
 ## 크레딧과 라이선스
 
-| 부분 | 만든 이 |
-| --- | --- |
-| 2wist | [Noctil Patchworks (@ievy3)](https://github.com/ievy3): 화면 디자인과 로고, 두 화면용 실행기, 코어와 그래픽 드라이버 수정 |
-| PS2 에뮬레이션 | [PCSX2](https://github.com/PCSX2/pcsx2) 팀과 기여자들. 오랜 세월 쌓아 온 성과가 이 프로젝트의 바탕입니다 |
-| ARM64 코어 | [ARMSX2](https://github.com/ARMSX2/ARMSX2) 팀과 기여자들. 자체 재컴파일러로 PCSX2를 ARM64에 옮겼습니다 |
-| 코어 연결 규격 | [libretro](https://www.libretro.com) 팀. 코어와 실행기를 잇는 API |
-| 그래픽 드라이버 | [Mesa](https://mesa3d.org)와 Panfrost 기여자들 |
-| 실행기의 바탕 | 같은 제작자의 [Peel](https://github.com/ievy3/Peel) |
-| Duo Lite 화면 출력 | [@rzrbld](https://github.com/rzrbld)의 [Duo Lite 포트](https://github.com/rzrbld/bananaos_duo). 2wist의 Duo Lite 화면 코드가 이것을 바탕으로 합니다 |
-| Duo Lite 시스템 | [@dj5927](https://github.com/dj5927)의 [BananaLinux-Duo](https://github.com/dj5927/BananaLinux-Duo). Retroid Pocket Duo 시리즈용 BananaOS이며, 2wist의 Duo Lite판은 이것을 기반으로 만들고 시험했습니다 |
-| 시스템 | BananaOS를 만드는 [BananaLinux](https://github.com/Bananalinux/BananaLinux) 프로젝트 |
-| 게임 패치와 제목 | [PCSX2 patches](https://github.com/PCSX2/pcsx2_patches)와 PCSX2 게임 목록의 기여자들 |
-| 표지 (선택해서 내려받기) | xlenore와 기여자들의 [ps2-covers](https://github.com/xlenore/ps2-covers). 2wist에는 표지가 들어 있지 않습니다 |
-| 글꼴 | The Nunito Project Authors의 [Nunito](https://github.com/googlefonts/nunito), 길형진 님과 기여자들의 [Pretendard](https://github.com/orioncactus/pretendard) |
-| 라이브러리 | SDL, FreeType, HarfBuzz, libchdr, Zstandard, LZ4, cubeb, SoundTouch, VIXL, Dear ImGui 등. [버전과 라이선스 전체 목록](THIRD_PARTY.md#libraries-in-the-core) |
+2wist는 [Noctil Patchworks (@ievy3)](https://github.com/ievy3)가 만들었습니다. [PCSX2](https://github.com/PCSX2/pcsx2), [ARMSX2](https://github.com/ARMSX2/ARMSX2), [libretro](https://www.libretro.com), Panfrost를 포함한 [Mesa](https://mesa3d.org), [BananaLinux](https://github.com/Bananalinux/BananaLinux)의 성과를 바탕으로 합니다. Duo Lite판은 [@dj5927](https://github.com/dj5927)의 [BananaLinux-Duo](https://github.com/dj5927/BananaLinux-Duo)와 [@rzrbld](https://github.com/rzrbld)의 [Duo Lite 포트](https://github.com/rzrbld/bananaos_duo)도 바탕으로 합니다. 모든 분께 감사드립니다.
 
-위의 모든 분께 감사드립니다. 2wist의 문제는 해당 프로젝트가 아니라 [여기](https://github.com/ievy3/2wist/issues)에 알려 주세요.
+**[전체 크레딧](docs/credits.ko.md)**
+
+2wist의 문제는 해당 프로젝트가 아니라 [여기](https://github.com/ievy3/2wist/issues)에 알려 주세요.
 
 2wist는 [GNU GPL 3판 이상](LICENSE)을 따르는 자유 소프트웨어입니다. 외부 구성 요소는 각자의 라이선스를 따릅니다. [다른 사람이 만든 부분](THIRD_PARTY.md)을 보세요.
 
-[빌드](docs/build.md) · [코어 변경](core) · [드라이버 변경](drivers/mesa) · [실행기](launcher) · [소스 묶음](https://github.com/ievy3/2wist/releases/download/v0.1.8/2wist-v0.1.8-source.tar.xz) · [다른 사람이 만든 부분](THIRD_PARTY.md)
+[빌드](docs/build.md) · [코어 변경](core) · [드라이버 변경](drivers/mesa) · [실행기](launcher) · [소스 묶음](https://github.com/ievy3/2wist/releases/download/v0.1.8/2wist-v0.1.8-source.tar.xz)
 
 <sub>PlayStation과 PS2는 Sony Interactive Entertainment의 상표입니다.</sub>
