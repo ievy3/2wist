@@ -109,6 +109,7 @@ BananaOS 0.8.0.42-beta33을 쓰는 Duo Lite 한 대에서 자동 입력으로 �
 | 그래픽 드라이버 | [Mesa](https://mesa3d.org)와 Panfrost 기여자들 |
 | 실행기의 바탕 | 같은 제작자의 [Peel](https://github.com/ievy3/Peel) |
 | Duo Lite 화면 출력 | [@rzrbld](https://github.com/rzrbld)의 [Duo Lite 포트](https://github.com/rzrbld/bananaos_duo). 2wist의 Duo Lite 화면 코드가 이것을 바탕으로 합니다 |
+| Duo Lite 시스템 | [@dj5927](https://github.com/dj5927)의 [BananaLinux-Duo](https://github.com/dj5927/BananaLinux-Duo). Retroid Pocket Duo 시리즈용 BananaOS이며, 2wist의 Duo Lite판은 이것을 기반으로 만들고 시험했습니다 |
 | 시스템 | BananaOS를 만드는 [BananaLinux](https://github.com/Bananalinux/BananaLinux) 프로젝트 |
 | 게임 패치와 제목 | [PCSX2 patches](https://github.com/PCSX2/pcsx2_patches)와 PCSX2 게임 목록의 기여자들 |
 | 표지 (선택해서 내려받기) | xlenore와 기여자들의 [ps2-covers](https://github.com/xlenore/ps2-covers). 2wist에는 표지가 들어 있지 않습니다 |

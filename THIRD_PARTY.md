@@ -14,6 +14,7 @@
 | Graphics driver | [Mesa](https://mesa3d.org) 26.3.1 with Panfrost, by the Mesa contributors, with [our patch](drivers/mesa/patches) | mostly MIT; some files have others, listed in NOTICES |
 | Interface between core and launcher | [libretro API](https://www.libretro.com), the RetroArch team | MIT |
 | Operating system (not included) | BananaOS by the [BananaLinux](https://github.com/Bananalinux/BananaLinux) project | see that project |
+| Operating system of the Duo Lite (not included) | [BananaLinux-Duo](https://github.com/dj5927/BananaLinux-Duo), BananaOS for the Retroid Pocket Duo family, by [@dj5927](https://github.com/dj5927) | see that project |
 | Cover pictures (not included) | [ps2-covers](https://github.com/xlenore/ps2-covers) by xlenore and contributors. 2wist downloads from there only if you ask it to | the covers belong to their owners |
 
 ## Launcher and game list

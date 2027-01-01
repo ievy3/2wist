@@ -109,6 +109,7 @@
 | 显卡驱动 | [Mesa](https://mesa3d.org) 与 Panfrost 的贡献者 |
 | 启动器基础 | 同一作者的 [Peel](https://github.com/ievy3/Peel) |
 | Duo Lite 画面输出 | [@rzrbld](https://github.com/rzrbld) 的 [Duo Lite 移植](https://github.com/rzrbld/bananaos_duo)，2wist 的 Duo Lite 显示代码以此为基础 |
+| Duo Lite 系统 | [@dj5927](https://github.com/dj5927) 的 [BananaLinux-Duo](https://github.com/dj5927/BananaLinux-Duo)，适用于 Retroid Pocket Duo 系列的 BananaOS。2wist 的 Duo Lite 版以此为基础制作并测试 |
 | 系统 | BananaOS 的开发者 [BananaLinux](https://github.com/Bananalinux/BananaLinux) 项目 |
 | 游戏补丁与标题 | [PCSX2 patches](https://github.com/PCSX2/pcsx2_patches) 与 PCSX2 游戏索引的贡献者 |
 | 封面（可选下载） | xlenore 与贡献者的 [ps2-covers](https://github.com/xlenore/ps2-covers)。2wist 不包含任何封面 |

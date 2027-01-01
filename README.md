@@ -109,6 +109,7 @@ It was tried on one Duo Lite with BananaOS 0.8.0.42-beta33, with automatic input
 | Graphics driver | The [Mesa](https://mesa3d.org) and Panfrost contributors |
 | Launcher base | [Peel](https://github.com/ievy3/Peel), by the same author |
 | Duo Lite display | The [Duo Lite port](https://github.com/rzrbld/bananaos_duo) by [@rzrbld](https://github.com/rzrbld), which our display code for the Duo Lite builds on |
+| Duo Lite system | [BananaLinux-Duo](https://github.com/dj5927/BananaLinux-Duo) by [@dj5927](https://github.com/dj5927), BananaOS for the Retroid Pocket Duo family. The Duo Lite version of 2wist is built for it and was tested on it |
 | System | The [BananaLinux](https://github.com/Bananalinux/BananaLinux) project, the makers of BananaOS |
 | Game patches and titles | The contributors to [PCSX2 patches](https://github.com/PCSX2/pcsx2_patches) and to the game index of PCSX2 |
 | Covers (optional download) | [ps2-covers](https://github.com/xlenore/ps2-covers) by xlenore and contributors. No cover is included in 2wist |
