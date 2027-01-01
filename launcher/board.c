@@ -318,7 +318,7 @@ static void *board_run(void *arg) {
             long ns = ts.tv_nsec + (long)((w - (int)w) * 1e9); ts.tv_sec += (int)w + ns / 1000000000; ts.tv_nsec = ns % 1000000000;
             pthread_cond_timedwait(&bd.cv, &bd.m, &ts);
         }
-        double t = now(), dt = t - last; int second = dt >= 0.98;
+        double t = now(), dt = t - last; int second = dt >= 0.98; if (dt > 3) { last = t - 1; dt = 1; }      // stopped in between (dark on the charger): not played
         if (second) { if (!bd.v.paused) play += dt; last = t; if (board_still) second = 0; }
         if (bd.ask_t && t - bd.ask_t > 3) { bd.v.ask = -1; bd.ask_t = 0; bd.dirty = 1; }
         if (bd.focus_t && t - bd.focus_t > 1 && !bd.v.paused && bd.v.ask < 0) { bd.v.focus = D_SET; bd.focus_t = 0; bd.dirty = 1; }

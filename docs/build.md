@@ -2,12 +2,12 @@
 
 You need a 64-bit PC with Ubuntu 24.04 (WSL works), about 6 GB of free disk space, and arm64 packages in apt.
 
-1. Get `2wist-v0.1.7-source.tar.xz` from the release. It holds this repository, the execution profiles, the game patches and, in `work/`, the patched sources of ARMSX2 and Mesa and the archives of the libraries. ARMSX2's apps for Android, iOS and the desktop are left out: 2wist does not use them.
+1. Get `2wist-v0.1.8-source.tar.xz` from the release. It holds this repository, the execution profiles, the game patches and, in `work/`, the patched sources of ARMSX2 and Mesa and the archives of the libraries. ARMSX2's apps for Android, iOS and the desktop are left out: 2wist does not use them.
 2. If apt has no arm64 packages yet, add `http://ports.ubuntu.com/ubuntu-ports` for `noble` and `noble-updates` with `Architectures: arm64`, and limit the existing entries to `amd64`.
 3. `sudo bash tools/setup-ubuntu.sh`, then add `/opt/2wist-meson/bin` to `PATH`.
 4. `bash build.sh work` in the unpacked folder
 
-The result is `2wist-v0.1.7-BananaOS-RG-DS.zip` in `work`. `JOBS=4` limits the load.
+The result is `2wist-v0.1.8-BananaOS-RG-DS.zip` in `work`. `JOBS=4` limits the load.
 
 | Part | Script | Result |
 | --- | --- | --- |

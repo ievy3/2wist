@@ -3,7 +3,7 @@
 <p align="center"><img src="assets/banner.svg" width="100%" alt="2wist, a PS2 emulator for the RG DS series, in development"></p>
 
 <p align="center">
-  <a href="https://github.com/ievy3/2wist/releases/tag/v0.1.7"><img src="https://img.shields.io/badge/release-0.1.7-FF4562" alt="release: 0.1.7"></a>
+  <a href="https://github.com/ievy3/2wist/releases/tag/v0.1.8"><img src="https://img.shields.io/badge/release-0.1.8-FF4562" alt="release: 0.1.8"></a>
   <a href="https://github.com/ievy3/2wist/releases"><img src="https://img.shields.io/github/downloads/ievy3/2wist/total?label=downloads&amp;color=7C62BE&amp;cacheSeconds=3600" alt="downloads"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-2A1A52" alt="license: GPL-3.0-or-later"></a>
 </p>
@@ -12,9 +12,9 @@
 
 <p align="center"><sub>Independent project, not affiliated with Sony Interactive Entertainment, Anbernic or Retroid. No games and no BIOS are included.</sub></p>
 
-<p align="center"><strong>0.1.7</strong> · test version for the RG DS · tested on BananaOS 0.8.1</p>
+<p align="center"><strong>0.1.8</strong> · test version for the RG DS · tested on BananaOS 0.8.3</p>
 
-<p align="center"><a href="https://github.com/ievy3/2wist/releases/download/v0.1.7/2wist-v0.1.7-BananaOS-RG-DS.zip"><strong>Download</strong></a> · <a href="#install">Install</a> · <a href="docs/guide.md">User guide</a> · <a href="docs/releases/v0.1.7.md">Release notes</a></p>
+<p align="center"><a href="https://github.com/ievy3/2wist/releases/download/v0.1.8/2wist-v0.1.8-BananaOS-RG-DS.zip"><strong>Download</strong></a> · <a href="#install">Install</a> · <a href="docs/guide.md">User guide</a> · <a href="docs/releases/v0.1.8.md">Release notes</a></p>
 
 <p align="center"><strong>Retroid Pocket Duo Lite</strong> · first test version, 0.1.6 · <a href="https://github.com/ievy3/2wist/releases/download/v0.1.6/2wist-v0.1.6-BananaOS-Duo-Lite.zip"><strong>Download</strong></a> · <a href="#retroid-pocket-duo-lite">Install</a></p>
 
@@ -61,14 +61,14 @@
 
 ## Install
 
-1. Download [`2wist-v0.1.7-BananaOS-RG-DS.zip`](https://github.com/ievy3/2wist/releases/download/v0.1.7/2wist-v0.1.7-BananaOS-RG-DS.zip). Turn the handheld off and take out SD card 1.
+1. Download [`2wist-v0.1.8-BananaOS-RG-DS.zip`](https://github.com/ievy3/2wist/releases/download/v0.1.8/2wist-v0.1.8-BananaOS-RG-DS.zip). Turn the handheld off and take out SD card 1.
 2. Open the **data partition** of card 1 on a PC. It is the one with the folders `roms` and `banana`. Copy the folders `2wist` and `store` from the ZIP to the top of it and merge them with what is there.
 3. Put your BIOS (`.bin`) into `roms/ps2/bios` and your games into `roms/ps2`, on card 1 or 2. CHD, ISO, CSO, BIN and IMG work.
 4. Put the card back, turn the handheld on and open **Apps → 2wist**. If it is not there, restart the handheld.
 
 > **Already have a `2wist` folder?** Do not delete it, your saves are in it. Back it up and copy over it.
 
-<details><summary>Check the file · SHA-256</summary><code>b8d3a65b9855cd647da1d45d042c4f3196ca26d2aba6f0336d48add70b19412c</code></details>
+<details><summary>Check the file · SHA-256</summary><code>95d065fed1592f4d382af6bd5bf08aa98cea08991211c2f83a9f1bd7f61a7de3</code></details>
 
 ### Retroid Pocket Duo Lite
 
@@ -119,6 +119,6 @@ Thank you to everyone above. Please report problems with 2wist [here](https://gi
 
 2wist is free software under the [GNU GPL, version 3 or later](LICENSE). Parts by others keep their own licenses: [Parts by others](THIRD_PARTY.md).
 
-[Build](docs/build.md) · [Core changes](core) · [Driver changes](drivers/mesa) · [Launcher](launcher) · [Source archive](https://github.com/ievy3/2wist/releases/download/v0.1.7/2wist-v0.1.7-source.tar.xz) · [Parts by others](THIRD_PARTY.md)
+[Build](docs/build.md) · [Core changes](core) · [Driver changes](drivers/mesa) · [Launcher](launcher) · [Source archive](https://github.com/ievy3/2wist/releases/download/v0.1.8/2wist-v0.1.8-source.tar.xz) · [Parts by others](THIRD_PARTY.md)
 
 <sub>PlayStation and PS2 are trademarks of Sony Interactive Entertainment.</sub>

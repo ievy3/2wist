@@ -31,6 +31,7 @@
 #include <unistd.h>
 #include "notice.h"
 #include "screen_idle.h"
+#include "stick_cal.h"
 #include "sound.h"
 #include <linux/input.h>
 #include <xf86drm.h>
@@ -42,6 +43,10 @@ static const char *envs(const char *k, const char *d) { const char *v = getenv(k
 static double now(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec + t.tv_nsec * 1e-9; }
 static volatile sig_atomic_t stop;
 static void on_sig(int s) { (void)s; stop = 1; }
+// The system stops the whole list while the handheld sleeps, or lies dark on its charger, and then lets it go on (SIGCONT).
+// The signal is blocked except in the one poll() of the list, so it cuts no other wait short.
+static volatile sig_atomic_t resumed; static void on_cont(int s) { (void)s; resumed = 1; }
+static int went_on(void) { sigset_t s; sigemptyset(&s); sigaddset(&s, SIGCONT); struct timespec z = {0}; if (sigtimedwait(&s, NULL, &z) == SIGCONT) resumed = 1; return resumed; }
 
 // ---------------------------------------------------------------- panels
 struct panel {                                                          // [0] = upper, [1] = lower
@@ -255,12 +260,13 @@ static void button(int code, int v) {
     case BTN_SELECT: if (v) push(K_SELECT); break;
     }
 }
+static int pad_outside(int fd) { struct input_id id={0}; return ioctl(fd,EVIOCGID,&id)==0 && (id.bustype==BUS_USB || id.bustype==BUS_BLUETOOTH); }      // not built into the handheld
 // Query axes only during a stick preview. Keep the idle evdev filter in place.
 static void preview_axes(void) {
     const int code[]={ABS_X,ABS_Y,ABS_RX,ABS_RY};
     float axes[4]={0}; unsigned mask=0;
-    for(int k=0;k<n_pad;++k) for(int i=0;i<2;++i) {
-        if(mask&(1u<<i)) continue;
+    for(int pass=0;pass<2 && !mask;++pass) for(int k=0;k<n_pad;++k) for(int i=0;i<2;++i) {       // the handheld's own sticks; those of an outside pad only if it has none
+        if(mask&(1u<<i) || pad_outside(pad_fd[k])!=pass || (i && !pass && stick_only_one())) continue;
         struct input_absinfo a[2];
         int j;
         for(j=0;j<2;++j) {
@@ -354,14 +360,20 @@ static void minute(int fd) {                                            // wakes
 }
 static double slept(void) { struct timespec b; clock_gettime(CLOCK_BOOTTIME, &b); return b.tv_sec + b.tv_nsec * 1e-9 - now(); }
 
+// Time played so far. The whole group is stopped while the handheld sleeps or lies dark on its charger, and on the charger
+// this clock runs on: looked at every few seconds, a longer gap is such a stop and not play.
+#define PLAY_LOOK 5.0
+static double played_step(double *last) { double t = now(), d = t - *last; *last = t; return d > 2 * PLAY_LOOK ? PLAY_LOOK / 2 : d; }
+
 // Beside a running game. Not only at its end: a handheld mostly goes off because its battery is empty, and then no one is there to write anything down
 static int count(const char *game, pid_t script) {
     sigset_t s; sigemptyset(&s); sigaddset(&s, SIGTERM); sigaddset(&s, SIGINT); sigaddset(&s, SIGHUP); sigprocmask(SIG_BLOCK, &s, NULL); signal(SIGUSR1, SIG_IGN);
-    prctl(PR_SET_PDEATHSIG, SIGTERM); double start = now(), every = atof(envs("TWIST_COUNT", "600")); if (!(every >= 1)) every = 600;       // this clock stands still while the handheld sleeps
+    prctl(PR_SET_PDEATHSIG, SIGTERM); double last = now(), all = 0, every = atof(envs("TWIST_COUNT", "600")); if (!(every >= 1)) every = 600;
     for (long done = 0; ; ) {
-        struct timespec t = {(time_t)every, 0}; int sig = getppid() != script ? SIGTERM : sigtimedwait(&s, NULL, &t); if (sig < 0 && errno == EINTR) continue;
-        double all = now() - start; long more = (long)(all + 0.5) - done;
-        if (all >= 3 && more > 0 && played_add(game, more, all)) done += more;       // under 3 s: it did not start
+        struct timespec t = {(time_t)(every < PLAY_LOOK ? every : PLAY_LOOK), 0}; int sig = getppid() != script ? SIGTERM : sigtimedwait(&s, NULL, &t); int again = sig < 0 && errno == EINTR;
+        all += played_step(&last); if (again) continue;
+        long more = (long)(all + 0.5) - done;
+        if (all >= 3 && more > 0 && (sig > 0 || more >= every) && played_add(game, more, all)) done += more;       // under 3 s: it did not start
         if (sig > 0) return 0;
     }
 }
@@ -375,19 +387,19 @@ static int watch_game(pid_t pid,const char *game) {
     sigaddset(&s,SIGUSR1); sigaddset(&s,SIGCHLD);
     sigprocmask(SIG_BLOCK,&s,NULL);
     prctl(PR_SET_PDEATHSIG,SIGTERM);
-    double start=now(), every=atof(envs("TWIST_COUNT","600"));
+    double last=now(), all=0, every=atof(envs("TWIST_COUNT","600"));
     if(!(every>=1)) every=600;
     long done=0;
     for(;;){
         int status=0;
         pid_t r=waitpid(pid,&status,WNOHANG);
         if(r<0 && errno==EINTR) continue;
-        double all=now()-start;
+        all+=played_step(&last);
         long more=(long)(all+.5)-done;
         if(all>=3 && more>0 && (r!=0 || more>=every) && played_add(game,more,all)) done+=more;
         if(r!=0) break;
         if(stop || getppid()==1) { kill(pid,SIGTERM); stop=1; }
-        struct timespec t={stop?1:(time_t)every,0};
+        struct timespec t={stop?1:(time_t)(every<PLAY_LOOK?every:PLAY_LOOK),0};
         int sig=sigtimedwait(&s,NULL,&t);
         if(sig>0 && sig!=SIGCHLD) { kill(pid,sig); stop=1; }
     }
@@ -472,6 +484,8 @@ int main(int argc, char **argv) {
     }
     if (argc != 2 || argv[1][0] == '-') { fprintf(stderr, "usage: 2wist-menu <file for the choice>\n"); return 1; }
     ssize_t n = readlink("/proc/self/exe", app, sizeof app - 1); app[n > 0 ? n : 0] = 0; char *sl = strrchr(app, '/'); if (sl) *sl = 0;
+    sigset_t cont, listen; sigemptyset(&cont); sigaddset(&cont, SIGCONT); sigprocmask(SIG_BLOCK, &cont, &listen); sigdelset(&listen, SIGCONT);      // before any thread
+    struct sigaction co = {.sa_handler = on_cont}; sigaction(SIGCONT, &co, NULL);
     sound_open(); menu_on_sound = sound_play;
     struct sigaction sa = {.sa_handler = on_sig}; sigaction(SIGTERM, &sa, NULL); sigaction(SIGINT, &sa, NULL); sigaction(SIGHUP, &sa, NULL); sigaction(SIGUSR1, &sa, NULL); signal(SIGPIPE, SIG_IGN);
     menu_time(t0); if (!menu_open(home, envs("TWIST_MENU_APP", app), "")) return 2;
@@ -532,14 +546,17 @@ int main(int argc, char **argv) {
         for (int k = 0; k < n_pad; k++) pf[np++] = (struct pollfd){pad_fd[k], POLLIN, 0};
         np += menu_fds(pf + np);
         t = now(); int ms = wake < 0 ? -1 : wake <= t ? 0 : (int)((wake - t) * 1000) + 1;
-        if (poll(pf, np, ms) < 0 && errno != EINTR) { usleep(20000); continue; }
+        struct timespec ts = {ms / 1000, ms % 1000 * 1000000L}; if (resumed) ts = (struct timespec){0};
+        if (ppoll(pf, np, ms < 0 && !resumed ? NULL : &ts, &listen) < 0 && errno != EINTR) { usleep(20000); continue; }
         if (stop) break;
+        int woken = went_on(); if (woken) { resumed = 0; asleep(); }    // the handheld was woken: as good as a press
         t = now(); menu_time(t); menu_events();
         if (pf[i_drm].revents & POLLIN) flips();
         if (pending > 0 && t - t_flip > 0.5) pending = 0;               // an answer got lost
         int gone = 0;
         if (n_pad && !pads_read()) gone = 1;
         if (touch_fd >= 0 && (pf[i_touch].revents & (POLLIN | POLLERR | POLLHUP)) && !touch_read(&act)) gone = 1;
+        if (woken) { held = -1; n_queue = f_held = hat[0] = hat[1] = t_down = t_was = t_ignore = 0; }      // what was let go of in the dark is never heard of
         if (lid_fd >= 0 && pf[i_lid].revents) lid_read();
         if (pf[i_level].revents & POLLIN) level_read();
         if (pf[i_watch].revents & POLLIN) { char b[4096]; while (read(watch_fd, b, sizeof b) > 0) {} inputs_at = t + 0.2; }
@@ -558,6 +575,7 @@ int main(int argc, char **argv) {
         if (held >= 0 && act == ACT_NONE && t >= repeat_at) { act = menu_key(held, 1); repeat_at = t + (t - held_since > 2 ? 0.045 : 0.085); }
         if (act != ACT_NONE) break;
         if (light.n_dim && (idle <= 0 || screen_dim_touched(&light))) asleep();
+        if (went_on()) continue;                                        // stopped just now: the time since is no idle time, see to it first
         if (idle > 0 && !dark && now() - last_input >= idle) { panels_off(); screen_dim_off(&light); if (dark) minute(clock_fd); last_input = now(); }
         else if (idle > 0 && !dark && !light.n_dim && !light_tried && now() - last_input >= idle - screen_dim_lead(idle) && !screen_dim_on(&light)) light_tried = 1;
     }

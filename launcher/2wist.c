@@ -15,6 +15,7 @@
 //           TWIST_LOGLEVEL(코어 로그: 0 DEBUG 1 INFO 2 WARN(기본) 3 ERROR) BANANA_TOP(위 패널 커넥터, 기본 DSI-2) BANANA_TOUCH
 #define _GNU_SOURCE
 #include <dirent.h>
+#include <sys/inotify.h>
 #include <dlfcn.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -805,7 +806,8 @@ static void audio_one(int16_t l, int16_t r) { int16_t s[2] = {l, r}; audio_batch
 
 // ---------------------------------------------------------------- 입력 (evdev)
 enum { PAD_PORTS=8, PAD_FDS=PAD_PORTS+1 };
-static int pad_fd[PAD_FDS], pad_port[PAD_FDS], n_pad, touch_fd = -1, have_sticks;
+static int pad_fd[PAD_FDS], pad_port[PAD_FDS], n_pad, touch_fd = -1, pad_watch = -1;      // pad_port: -1 = not a pad (the back button beside F)
+static char pad_dev[PAD_FDS][32]; static unsigned pad_used;             // the device of each, and one bit for every port that is taken
 static struct extra_pad {
     uint16_t buttons;
     int hat[2], min[4], max[4];
@@ -834,7 +836,8 @@ static int key_bit(int code) {
     }
     return -1;
 }
-// Only the first pad controls shortcuts. Others follow libretro's multitap order.
+// The handheld's own buttons are always the first pad and the only one with shortcuts. Pads from outside (USB, Bluetooth)
+// follow in libretro's multitap order: whichever /dev/input lists first must not take F away from the handheld.
 static void extra_input(struct extra_pad *p,int type,int code,int value) {
     if (type==EV_KEY) {
         int b=key_bit(code);
@@ -856,18 +859,30 @@ static int16_t extra_state(unsigned port,unsigned dev,unsigned idx,unsigned id) 
         | ((p->hat[0]<0)<<6) | ((p->hat[0]>0)<<7);
     return id==RETRO_DEVICE_ID_JOYPAD_MASK?(int16_t)mask:id<16?(mask>>id)&1:0;
 }
-static void input_open(void) {
+static int pad_outside(int fd) { struct input_id id = {0}; return ioctl(fd, EVIOCGID, &id) == 0 && (id.bustype == BUS_USB || id.bustype == BUS_BLUETOOTH); }
+static void pad_gone(int k) {                                           // pulled out, or asleep and back as a new device
+    int port = pad_port[k]; say("패드 빠짐: %s", pad_dev[k]); close(pad_fd[k]); n_pad--;
+    if (port > 0) memset(&extra[port], 0, sizeof extra[port]);          // nothing stays pressed
+    else if (!port) { pad = 0; f_held = hat_x = hat_y = 0; for (int a = 0; a < 4; a++) { stick[a] = 0; stick_in[a] = 0; st_rng[a].min = st_rng[a].max = 0; } }
+    if (port >= 0) pad_used &= ~(1u << port);
+    for (int i = k; i < n_pad; i++) { pad_fd[i] = pad_fd[i + 1]; pad_port[i] = pad_port[i + 1]; memcpy(pad_dev[i], pad_dev[i + 1], sizeof pad_dev[i]); }
+}
+static void input_scan(int pass, int again) {                           // pass 0: the handheld's own devices, 1: pads from outside. again: during a game, only what is new
     const char *want_touch = envs("BANANA_TOUCH", "fe5e0000.i2c");
     DIR *d = opendir("/dev/input"); struct dirent *e;
     while (d && (e = readdir(d))) {
         if (strncmp(e->d_name, "event", 5)) continue;
+        int known = 0; for (int i = 0; i < n_pad; i++) known |= !strcmp(pad_dev[i], e->d_name);
+        if (known) continue;
         char p[300]; snprintf(p, sizeof p, "/dev/input/%s", e->d_name);
         int fd = open(p, O_RDONLY | O_NONBLOCK | O_CLOEXEC);
         if (fd < 0) continue;
+        if (pad_outside(fd) != pass) { close(fd); continue; }
         unsigned long keys[KEY_MAX / (8 * sizeof(long)) + 1] = {0}, ab[ABS_MAX / (8 * sizeof(long)) + 1] = {0};
         ioctl(fd, EVIOCGBIT(EV_KEY, sizeof keys), keys); ioctl(fd, EVIOCGBIT(EV_ABS, sizeof ab), ab);
         char name[80] = ""; ioctl(fd, EVIOCGNAME(sizeof name), name);
         if (TB(ab, ABS_MT_POSITION_X) && TB(ab, ABS_MT_POSITION_Y)) {
+            if (again) { close(fd); continue; }
             char sp[300], rp[4096] = ""; snprintf(sp, sizeof sp, "/sys/class/input/%s/device", e->d_name);
             if (touch_fd < 0 && realpath(sp, rp) && strstr(rp, want_touch)) {
                 struct input_absinfo ax = {0}, ay = {0};
@@ -878,12 +893,14 @@ static void input_open(void) {
                 touch_fd = fd; say("터치: %s (%s) %d..%d x %d..%d", p, name, t_minx, t_maxx, t_miny, t_maxy);
                 continue;
             }
-        } else if (TB(keys, BTN_SOUTH) && n_pad < PAD_FDS && have_sticks<PAD_PORTS) {
+        } else if (TB(keys, BTN_SOUTH) && n_pad < PAD_FDS) {
             // 패드: 읽기만 한다 (EVIOCGRAB 안 함: bananad 가 같은 장치에서 덮개/전원/음량을 읽는다)
             static const int axes[4] = {ABS_X, ABS_Y, ABS_RX, ABS_RY};
-            int port=pad_port[n_pad]=have_sticks++;
+            int port = 0; while (port < PAD_PORTS && pad_used >> port & 1) port++;
+            if (port == PAD_PORTS) { close(fd); continue; }
+            pad_used |= 1u << port; pad_port[n_pad] = port; snprintf(pad_dev[n_pad], sizeof pad_dev[0], "%.31s", e->d_name);
             for (int a = 0; a < 4; a++) {
-                struct input_absinfo ai = {0};
+                struct input_absinfo ai = {0}; if (!pass && a >= 2 && stick_only_one()) break;      // no range = its events are left out below
                 if (TB(ab, axes[a]) && ioctl(fd, EVIOCGABS(axes[a]), &ai) == 0 && ai.maximum > ai.minimum) {
                     if(!port) { st_rng[a].min=ai.minimum; st_rng[a].max=ai.maximum; if(ai.maximum>ai.minimum) axis_in(a,ai.value,ai.minimum,ai.maximum); }     // a stick that rests off its middle sends no event
                     else {
@@ -895,35 +912,63 @@ static void input_open(void) {
             unsigned long down[KEY_MAX / (8 * sizeof(long)) + 1] = {0};
             ioctl(fd, EVIOCGKEY(sizeof down), down);      // 메뉴에서 누른 채 들어온 버튼
             for (int c = BTN_SOUTH; c <= BTN_DPAD_RIGHT; c++) if (TB(down, c)) { if(port) { extra_input(&extra[port],EV_KEY,c,1); continue; } int b = key_bit(c); if (b >= 0) pad |= 1u << b; if (c == BTN_MODE) f_held = 1; }
-            pad_fd[n_pad++] = fd; say("패드: %s (%s)", p, name);
+            pad_fd[n_pad++] = fd; say("패드: %s (%s), %d번%s", p, name, port + 1, !pass && stick_only_one() ? ", 스틱 하나" : "");
             continue;
-        } else if (TB(keys, BTN_Z) && n_pad < PAD_FDS) {              // F 옆의 뒤로가기 버튼은 패드와 다른 장치다 (adc-keys-home)
-            pad_fd[n_pad++] = fd; say("뒤로가기 버튼: %s (%s)", p, name);
+        } else if (!pass && TB(keys, BTN_Z) && !TB(keys, BTN_SOUTH) && n_pad < PAD_FDS) {     // F 옆의 뒤로가기 버튼은 패드와 다른 장치다 (adc-keys-home)
+            pad_port[n_pad] = -1; snprintf(pad_dev[n_pad], sizeof pad_dev[0], "%.31s", e->d_name); pad_fd[n_pad++] = fd; say("뒤로가기 버튼: %s (%s)", p, name);
             continue;
         }
         close(fd);
     }
     if (d) closedir(d);
 }
+static void input_open(void) {
+    pad_watch = inotify_init1(IN_NONBLOCK | IN_CLOEXEC);
+    if (pad_watch >= 0 && inotify_add_watch(pad_watch, "/dev/input", IN_CREATE | IN_ATTRIB) < 0) { close(pad_watch); pad_watch = -1; }
+    input_scan(0, 0); input_scan(1, 0);
+}
+static void input_news(void) {                                          // a pad plugged in during the game; its device file needs a moment until it can be read
+    static double at; char b[1024]; int hit = 0; if (pad_watch < 0) return;
+    while (read(pad_watch, b, sizeof b) > 0) hit = 1;
+    if (hit) at = now() + 0.3;
+    if (at && now() >= at) { at = 0; input_scan(0, 1); input_scan(1, 1); }
+}
 static void set_bit(int b, int v) { if (v) pad |= 1u << b; else pad &= ~(1u << b); }
 static int touch_woke; static volatile int level_news;
 static int woke(void) { if (!screen_idle_active(&idle, now())) return 0; say("화면 불빛 켬"); return 1; }
+// Stopped and going on again: the handheld slept, or lay dark on its charger with the game stopped (the ordinary clock runs on there).
+// SIGCONT is blocked in every thread (main), so it disturbs nothing and waits here until it is taken.
+static int went_on(void) { sigset_t s; sigemptyset(&s); sigaddset(&s, SIGCONT); struct timespec z = {0}; return sigtimedwait(&s, NULL, &z) == SIGCONT; }
+static void pad_again(int k) {                                          // what is held down now: the system keeps the buttons to itself while dark, so a release then is never heard of
+    static const int axes[6] = {ABS_X, ABS_Y, ABS_RX, ABS_RY, ABS_HAT0X, ABS_HAT0Y};
+    unsigned long down[KEY_MAX / (8 * sizeof(long)) + 1] = {0}; int port = pad_port[k];
+    if (port < 0 || ioctl(pad_fd[k], EVIOCGKEY(sizeof down), down) < 0) return;
+    uint16_t b = 0; for (int c = BTN_SOUTH; c <= BTN_DPAD_RIGHT; c++) if (TB(down, c) && key_bit(c) >= 0) b |= 1u << key_bit(c);
+    if (port) extra[port].buttons = b; else { pad = b; if (!TB(down, BTN_MODE)) f_held = 0; }
+    for (int a = 0; a < 6; a++) {
+        struct input_absinfo ai = {0}; if (ioctl(pad_fd[k], EVIOCGABS(axes[a]), &ai) < 0 || ai.maximum <= ai.minimum) continue;
+        if (port) extra_input(&extra[port], EV_ABS, axes[a], ai.value);
+        else if (a < 4) { if (st_rng[a].max > st_rng[a].min) axis_in(a, ai.value, ai.minimum, ai.maximum); } else if (a == 4) hat_x = ai.value; else hat_y = ai.value;
+    }
+}
 static void idle_step(void) {
+    if (went_on()) { woke(); t_down = 0; for (int k = 0; k < n_pad; k++) pad_again(k); }      // that wake was a press too: the time until the light goes off starts anew
     int low = idle.n_dim;
     int held = pad || f_held || hat_x || hat_y || t_down || level_news; for (int a = 0; a < 4; a++) held |= abs(stick[a]) > 16000;
+    for (int p = 1; p < PAD_PORTS; p++) if (pad_used >> p & 1) { held |= extra[p].buttons || extra[p].hat[0] || extra[p].hat[1]; for (int a = 0; a < 4; a++) held |= abs(extra[p].axes[a]) > 16000; }
     level_news = 0; if (held) woke();                                      // the volume keys are another program's, but a press all the same
     if (screen_idle_tick(&idle, now(), 0)) say("화면 불빛 끔 (%.0f초 동안 입력 없음), 게임은 계속", idle.limit);
     else if (!low && idle.n_dim) say("화면 어둡게, 곧 꺼짐");
 }
 static void input_poll(void) {
-    struct input_event ev[32];
+    struct input_event ev[32]; input_news();
     for (int k = 0; k < n_pad; k++) {
-        ssize_t n;
+        ssize_t n; errno = 0;
         while ((n = read(pad_fd[k], ev, sizeof ev)) > 0)
             for (unsigned i = 0; i < n / sizeof ev[0]; i++) {
                 // The press that lights the panels does nothing else, nor does its release
                 if (ev[i].type == EV_KEY && ev[i].value == 1 && woke()) continue;
-                if(pad_port[k]) { extra_input(&extra[pad_port[k]],ev[i].type,ev[i].code,ev[i].value); continue; }
+                if(pad_port[k] > 0) { extra_input(&extra[pad_port[k]],ev[i].type,ev[i].code,ev[i].value); continue; }
                 if (ev[i].type == EV_KEY && ev[i].value != 2) {
                     int b = key_bit(ev[i].code), v = ev[i].value;
                     if (b >= 0) set_bit(b, v);
@@ -951,6 +996,7 @@ static void input_poll(void) {
                     else if (ev[i].code == ABS_HAT0Y) hat_y = ev[i].value;
                 }
             }
+        if (n < 0 && errno == ENODEV) pad_gone(k--);
     }
     if (touch_fd >= 0) {
         ssize_t n;
@@ -1645,6 +1691,7 @@ int main(int argc, char **argv) {
     long max_frames = atol(envs("TWIST_FRAMES", "0"));                 // 시험용: 이 프레임 수에서 스스로 끝낸다
     const char *shot_at = getenv("TWIST_SHOT_AT");                     // 시험용: "4800,8400,..." 프레임에서 화면 저장
     int dbg_in = getenv("TWIST_DEBUG_INPUT") != NULL; uint16_t dbg_pad = 0; int dbg_touch = 0;
+    { sigset_t s; sigemptyset(&s); sigaddset(&s, SIGCONT); sigprocmask(SIG_BLOCK, &s, NULL); }      // before any thread: see went_on()
     struct sigaction sa = {0}; sa.sa_handler = on_sig;
     sigaction(SIGTERM, &sa, NULL); sigaction(SIGINT, &sa, NULL); sigaction(SIGHUP, &sa, NULL); sigaction(SIGUSR1, &sa, NULL); sigaction(SIGUSR2, &sa, NULL);
     signal(SIGPIPE, SIG_IGN);

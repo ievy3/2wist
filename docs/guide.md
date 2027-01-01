@@ -2,7 +2,7 @@
 
 # 2wist user guide
 
-For version 0.1.7 · [Install](../README.md#install) · [Release notes](releases/v0.1.7.md)
+For version 0.1.8 · [Install](../README.md#install) · [Release notes](releases/v0.1.8.md)
 
 [First start](#first-start) · [Game list](#game-list) · [During a game](#during-a-game) · [Settings](#settings) · [Sticks and buttons](#sticks-and-buttons) · [Covers](#covers) · [Saves and backup](#saves-and-backup) · [Troubleshooting](#troubleshooting)
 
@@ -86,6 +86,7 @@ The upper screen explains the selected setting. Themes, the language, **Menu sou
 - **Stick dead zone:** raise it if the picture moves by itself.
 - **Camera on buttons:** hold L2 or R2 and use X, B, Y and A as the right stick.
 - **Button layout:** choose a button for each button of the PS2 pad.
+- **Extra pads:** the buttons of the handheld are always player 1, a USB or Bluetooth pad is player 2. During a game **F** works only on the handheld.
 
 ## Covers
 

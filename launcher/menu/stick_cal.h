@@ -13,6 +13,15 @@ enum { STICK_FAR = 19660, STICK_MOVED = 6553, STICK_OFF = 9830, STICK_STILL = 98
 struct stick_cal { int range[2][4], mid[4]; };
 struct stick_try { int phase, lo[4], hi[4], mid[4]; double since; const char *word; };      // phase 1 = hands off, the middle; 2 = once round; word = what the last attempt came to
 
+// The RG DS Plus has one stick, but its pad reports a second one: those inputs are not connected and drift along with the real stick.
+// The pad calls itself the same on both handhelds, so the name of the board decides, as in the programs of the system. Unknown = two sticks.
+static inline int stick_only_one(void) {
+    static int known = -1; if (known >= 0) return known;
+    const char *p = getenv("TWIST_MODEL"); char m[80] = ""; FILE *f = fopen(p && *p ? p : "/proc/device-tree/model", "r");
+    if (f) { m[fread(m, 1, sizeof m - 1, f)] = 0; fclose(f); }
+    return known = strstr(m, "RG DS Plus") != NULL;
+}
+
 static inline int stick_range_good(const int r[4]) { return -r[0] >= STICK_FAR && r[1] >= STICK_FAR && -r[2] >= STICK_FAR && r[3] >= STICK_FAR; }
 static inline int stick_cal_any(const struct stick_cal *c) { static const struct stick_cal none; return memcmp(c, &none, sizeof none) != 0; }
 static inline int stick_cal_apply(const struct stick_cal *c, int a, int v) {
@@ -27,6 +36,7 @@ static inline void stick_cal_load(struct stick_cal *c, const char *path) {
     fclose(f);
     for (int s = 0; s < 2 && n >= 4 * (s + 1); s++) if (stick_range_good(v + 4 * s)) for (int i = 0; i < 4; i++) { int x = v[4 * s + i]; c->range[s][i] = x > 32767 ? 32767 : x < -32767 ? -32767 : x; }
     if (n == 12) for (int a = 0; a < 4; a++) if (abs(v[8 + a]) <= STICK_OFF) c->mid[a] = v[8 + a];
+    if (stick_only_one()) c->mid[2] = c->mid[3] = 0;                      // what a version before 0.1.8 took for the middle of the stick that is not there
 }
 static inline int stick_cal_save(const struct stick_cal *c, const char *path) {
     char t[800]; snprintf(t, sizeof t, "%s.new", path); FILE *f = fopen(t, "w"); if (!f) return 0;

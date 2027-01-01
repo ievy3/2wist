@@ -2,14 +2,23 @@
 #undef NDEBUG
 #include "stick_cal.h"
 #include <assert.h>
+#include <fcntl.h>
+#include <sys/wait.h>
 static char path[] = "/tmp/2wist-cal-XXXXXX";
 static double t = 100;
 static void rest(struct stick_try *s, const int v[4]) { for (int i = 0; i < 40; i++) stick_try_see(s, v, t += 1 / 30.); }
 static void go(struct stick_try *s, const int at[4], int a, int to) { int v[4]; memcpy(v, at, sizeof v); for (int i = 1; i <= 10; i++) { v[a] = at[a] + (to - at[a]) * i / 10; stick_try_see(s, v, t += 1 / 30.); } }
 static void round_(struct stick_try *s, const int at[4], int stick, int lo, int hi) { for (int a = 2 * stick; a < 2 * stick + 2; a++) { go(s, at, a, lo); go(s, at, a, hi); } }
 static void put(const char *l) { FILE *f = fopen(path, "w"); assert(f); fputs(l, f); assert(!fclose(f)); }
+static int one_stick(const char *model) {                                // asked once per program, so each in a program of its own
+    put(model); pid_t p = fork(); assert(p >= 0); if (!p) { setenv("TWIST_MODEL", path, 1); struct stick_cal c; int one = stick_only_one(); put("0 0 0 0\n0 0 0 0\n700 0 5000 -3000\n"); stick_cal_load(&c, path);
+        _exit(c.mid[0] == 700 && c.mid[2] == (one ? 0 : 5000) && c.mid[3] == (one ? 0 : -3000) ? one : 9); }       // a middle from before for the stick that is not there counts for nothing
+    int s; assert(waitpid(p, &s, 0) == p && WIFEXITED(s)); return WEXITSTATUS(s);
+}
 int main(void) {
     int fd = mkstemp(path); assert(fd >= 0); close(fd); struct stick_cal c = {0}, d; struct stick_try s = {0};
+    assert(one_stick("Anbernic RG DS Plus") == 1 && one_stick("Anbernic RG DS") == 0 && one_stick("") == 0 && one_stick("Something Plus") == 0);
+    setenv("TWIST_MODEL", "/nonexistent/model", 1); assert(!stick_only_one());
     for (int v = -32767; v <= 32767; v += 7) for (int a = 0; a < 4; a++) assert(stick_cal_apply(&c, a, v) == v);          // nothing known: nothing changed
     const int off[4] = {-3000, 500, 2000, 0};                             // both drift, neither gets all the way
     assert(!strcmp(stick_try_value(&s, &c), "안 함")); stick_try_begin(&s, off, t);
@@ -30,5 +39,5 @@ int main(void) {
     put("-99999999 99999999 -40000 40000\n"); stick_cal_load(&d, path); assert(d.range[0][0] == -32767 && d.range[0][1] == 32767);
     stick_cal_drop(&s, &d, path); assert(!stick_cal_any(&d) && access(path, F_OK));
     struct stick_cal n = {0}; stick_try_begin(&s, off, t); rest(&s, off); stick_try_end(&s, &n, "/nonexistent/stick.cfg"); assert(!strcmp(s.word, "저장 못 함"));
-    puts("Stick calibration tests passed"); return 0;
+    unlink(path); puts("Stick calibration tests passed"); return 0;
 }
