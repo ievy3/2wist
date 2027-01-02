@@ -16,7 +16,7 @@
 
 <p align="center"><a href="https://github.com/ievy3/2wist/releases/download/v0.1.9/2wist-v0.1.9-BananaOS-RG-DS.zip"><strong>Download</strong></a> · <a href="#install">Install</a> · <a href="docs/guide.md">User guide</a> · <a href="docs/releases/v0.1.9.md">Release notes</a></p>
 
-<p align="center"><strong>Retroid Pocket Duo Lite</strong> · first test version, 0.1.6 · <a href="https://github.com/ievy3/2wist/releases/download/v0.1.6/2wist-v0.1.6-BananaOS-Duo-Lite.zip"><strong>Download</strong></a> · <a href="#retroid-pocket-duo-lite">Install</a></p>
+<p align="center"><strong>Retroid Pocket Duo Lite</strong> · test version 0.1.9 · <a href="https://github.com/ievy3/2wist/releases/download/v0.1.9/2wist-v0.1.9-BananaOS-Duo-Lite.zip"><strong>Download</strong></a> · <a href="#retroid-pocket-duo-lite">Install</a></p>
 
 <p align="center">
   <a href="assets/screenshots/v0.1.0/en/list.png"><img src="assets/screenshots/v0.1.0/en/list.png" width="46%" alt="Game library with the cover on the upper screen"></a>
@@ -72,9 +72,9 @@
 
 ### Retroid Pocket Duo Lite
 
-This handheld has a ZIP of its own, for the Duo Lite with BananaOS only. The first test version is 0.1.6, with the same fixes for settings and save slots as the RG DS version. It uses the graphics driver of the system.
+This handheld has a ZIP of its own, for the Duo Lite with BananaOS only. The current test version is 0.1.9, with the same core and the same fixes as the RG DS version. It uses the graphics driver of the system.
 
-1. Download [`2wist-v0.1.6-BananaOS-Duo-Lite.zip`](https://github.com/ievy3/2wist/releases/download/v0.1.6/2wist-v0.1.6-BananaOS-Duo-Lite.zip). Turn the handheld off and take out SD card 1.
+1. Download [`2wist-v0.1.9-BananaOS-Duo-Lite.zip`](https://github.com/ievy3/2wist/releases/download/v0.1.9/2wist-v0.1.9-BananaOS-Duo-Lite.zip). Turn the handheld off and take out SD card 1.
 2. Open the **data partition** of card 1 on a PC. Back up the folder `2wist` if there is one: your saves are in it. Copy only the folder `store` from the ZIP and merge it with what is there.
 3. Put your BIOS and games into the same folders as above, put the card back and open **Apps → 2wist**. If it is not there, restart the handheld.
 
@@ -82,7 +82,7 @@ This handheld has a ZIP of its own, for the Duo Lite with BananaOS only. The fir
 
 It was tried on one Duo Lite with BananaOS 0.8.0.42-beta33, with automatic input. Buttons, touch and the speakers have not been checked by hand yet, so please [tell us](https://github.com/ievy3/2wist/issues) what does not work. There is no update from the settings: install a new version from its Duo Lite ZIP.
 
-[Duo Lite release notes](https://github.com/ievy3/2wist/releases/tag/v0.1.6) · [SHA-256 of the Duo Lite files](https://github.com/ievy3/2wist/releases/download/v0.1.6/SHA256SUMS-Duo-Lite) · [Source overlay for the Duo Lite](https://github.com/ievy3/2wist/releases/download/v0.1.6/2wist-v0.1.6-BananaOS-Duo-Lite-source.tar.xz)
+[Duo Lite release notes](https://github.com/ievy3/2wist/releases/tag/v0.1.9) · [SHA-256 of the Duo Lite files](https://github.com/ievy3/2wist/releases/download/v0.1.9/SHA256SUMS-Duo-Lite) · [Source overlay for the Duo Lite](https://github.com/ievy3/2wist/releases/download/v0.1.9/2wist-v0.1.9-BananaOS-Duo-Lite-source.tar.xz)
 
 ## Controls
 

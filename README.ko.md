@@ -16,7 +16,7 @@
 
 <p align="center"><a href="https://github.com/ievy3/2wist/releases/download/v0.1.9/2wist-v0.1.9-BananaOS-RG-DS.zip"><strong>내려받기</strong></a> · <a href="#설치">설치 방법</a> · <a href="docs/guide.ko.md">사용 설명서</a> · <a href="docs/releases/v0.1.9.ko.md">배포 안내</a></p>
 
-<p align="center"><strong>Retroid Pocket Duo Lite</strong> · 첫 시험판 0.1.6 · <a href="https://github.com/ievy3/2wist/releases/download/v0.1.6/2wist-v0.1.6-BananaOS-Duo-Lite.zip"><strong>내려받기</strong></a> · <a href="#retroid-pocket-duo-lite">설치 방법</a></p>
+<p align="center"><strong>Retroid Pocket Duo Lite</strong> · 시험판 0.1.9 · <a href="https://github.com/ievy3/2wist/releases/download/v0.1.9/2wist-v0.1.9-BananaOS-Duo-Lite.zip"><strong>내려받기</strong></a> · <a href="#retroid-pocket-duo-lite">설치 방법</a></p>
 
 <p align="center">
   <a href="assets/screenshots/v0.1.0/ko/list.png"><img src="assets/screenshots/v0.1.0/ko/list.png" width="46%" alt="위 화면에 표지가 나오는 게임 목록"></a>
@@ -72,9 +72,9 @@
 
 ### Retroid Pocket Duo Lite
 
-이 기기용 ZIP은 따로 있으며, BananaOS를 쓰는 Duo Lite 전용입니다. 첫 시험판은 0.1.6이고, 설정과 저장 슬롯 문제는 RG DS판과 똑같이 고쳐져 있습니다. 그래픽 드라이버는 시스템의 것을 씁니다.
+이 기기용 ZIP은 따로 있으며, BananaOS를 쓰는 Duo Lite 전용입니다. 지금 시험판은 0.1.9이고, 코어와 고친 내용이 RG DS판과 같습니다. 그래픽 드라이버는 시스템의 것을 씁니다.
 
-1. [`2wist-v0.1.6-BananaOS-Duo-Lite.zip`](https://github.com/ievy3/2wist/releases/download/v0.1.6/2wist-v0.1.6-BananaOS-Duo-Lite.zip)을 받으세요. 기기 전원을 끄고 SD카드 1을 꺼냅니다.
+1. [`2wist-v0.1.9-BananaOS-Duo-Lite.zip`](https://github.com/ievy3/2wist/releases/download/v0.1.9/2wist-v0.1.9-BananaOS-Duo-Lite.zip)을 받으세요. 기기 전원을 끄고 SD카드 1을 꺼냅니다.
 2. PC에서 카드 1의 **데이터 영역**을 엽니다. `2wist` 폴더가 있으면 세이브가 들어 있으니 백업하세요. ZIP 안의 `store` 폴더만 복사해 기존 폴더와 합칩니다.
 3. BIOS와 게임은 위와 같은 폴더에 넣습니다. 카드를 다시 넣고 **앱 → 2wist**를 엽니다. 보이지 않으면 기기를 다시 시작하세요.
 
@@ -82,7 +82,7 @@
 
 BananaOS 0.8.0.42-beta33을 쓰는 Duo Lite 한 대에서 자동 입력으로 시험했습니다. 버튼과 터치, 스피커 소리는 아직 직접 확인하지 못했으니, 안 되는 것이 있으면 [알려 주세요](https://github.com/ievy3/2wist/issues). 설정에서 하는 업데이트는 없습니다. 새 버전은 Duo Lite용 ZIP으로 설치하세요.
 
-[Duo Lite 배포 안내](https://github.com/ievy3/2wist/releases/tag/v0.1.6) · [Duo Lite 파일의 SHA-256](https://github.com/ievy3/2wist/releases/download/v0.1.6/SHA256SUMS-Duo-Lite) · [Duo Lite용 추가 소스](https://github.com/ievy3/2wist/releases/download/v0.1.6/2wist-v0.1.6-BananaOS-Duo-Lite-source.tar.xz)
+[Duo Lite 배포 안내](https://github.com/ievy3/2wist/releases/tag/v0.1.9) · [Duo Lite 파일의 SHA-256](https://github.com/ievy3/2wist/releases/download/v0.1.9/SHA256SUMS-Duo-Lite) · [Duo Lite용 추가 소스](https://github.com/ievy3/2wist/releases/download/v0.1.9/2wist-v0.1.9-BananaOS-Duo-Lite-source.tar.xz)
 
 ## 기본 조작
 

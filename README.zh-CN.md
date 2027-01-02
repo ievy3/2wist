@@ -16,7 +16,7 @@
 
 <p align="center"><a href="https://github.com/ievy3/2wist/releases/download/v0.1.9/2wist-v0.1.9-BananaOS-RG-DS.zip"><strong>下载</strong></a> · <a href="#安装">安装</a> · <a href="docs/guide.zh-CN.md">使用说明</a> · <a href="docs/releases/v0.1.9.zh-CN.md">版本说明</a></p>
 
-<p align="center"><strong>Retroid Pocket Duo Lite</strong> · 首个测试版 0.1.6 · <a href="https://github.com/ievy3/2wist/releases/download/v0.1.6/2wist-v0.1.6-BananaOS-Duo-Lite.zip"><strong>下载</strong></a> · <a href="#retroid-pocket-duo-lite">安装</a></p>
+<p align="center"><strong>Retroid Pocket Duo Lite</strong> · 测试版 0.1.9 · <a href="https://github.com/ievy3/2wist/releases/download/v0.1.9/2wist-v0.1.9-BananaOS-Duo-Lite.zip"><strong>下载</strong></a> · <a href="#retroid-pocket-duo-lite">安装</a></p>
 
 <p align="center">
   <a href="assets/screenshots/v0.1.0/zh-cn/list.png"><img src="assets/screenshots/v0.1.0/zh-cn/list.png" width="46%" alt="上屏显示封面的游戏库"></a>
@@ -72,9 +72,9 @@
 
 ### Retroid Pocket Duo Lite
 
-这台掌机有单独的 ZIP，仅适用于运行 BananaOS 的 Duo Lite。首个测试版为 0.1.6，设置和存档位的问题已与 RG DS 版同样修复。显卡驱动使用系统自带的。
+这台掌机有单独的 ZIP，仅适用于运行 BananaOS 的 Duo Lite。当前测试版为 0.1.9，核心和修复内容与 RG DS 版相同。显卡驱动使用系统自带的。
 
-1. 下载 [`2wist-v0.1.6-BananaOS-Duo-Lite.zip`](https://github.com/ievy3/2wist/releases/download/v0.1.6/2wist-v0.1.6-BananaOS-Duo-Lite.zip)。关闭掌机电源，取出 SD 卡 1。
+1. 下载 [`2wist-v0.1.9-BananaOS-Duo-Lite.zip`](https://github.com/ievy3/2wist/releases/download/v0.1.9/2wist-v0.1.9-BananaOS-Duo-Lite.zip)。关闭掌机电源，取出 SD 卡 1。
 2. 在 PC 上打开卡 1 的**数据分区**。如果已有 `2wist` 文件夹，存档就在里面，请先备份。只复制 ZIP 中的 `store` 文件夹，并与已有文件夹合并。
 3. 将 BIOS 和游戏放入与上文相同的文件夹，装回 SD 卡，打开**应用 → 2wist**。如果没有出现，请重启掌机。
 
@@ -82,7 +82,7 @@
 
 仅在一台运行 BananaOS 0.8.0.42-beta33 的 Duo Lite 上以自动输入试用过。按键、触摸和扬声器声音尚未人工确认，如有问题请[告诉我们](https://github.com/ievy3/2wist/issues)。此版本不能在设置中更新，请用 Duo Lite 的 ZIP 安装新版本。
 
-[Duo Lite 版本说明](https://github.com/ievy3/2wist/releases/tag/v0.1.6) · [Duo Lite 文件的 SHA-256](https://github.com/ievy3/2wist/releases/download/v0.1.6/SHA256SUMS-Duo-Lite) · [Duo Lite 补充源代码](https://github.com/ievy3/2wist/releases/download/v0.1.6/2wist-v0.1.6-BananaOS-Duo-Lite-source.tar.xz)
+[Duo Lite 版本说明](https://github.com/ievy3/2wist/releases/tag/v0.1.9) · [Duo Lite 文件的 SHA-256](https://github.com/ievy3/2wist/releases/download/v0.1.9/SHA256SUMS-Duo-Lite) · [Duo Lite 补充源代码](https://github.com/ievy3/2wist/releases/download/v0.1.9/2wist-v0.1.9-BananaOS-Duo-Lite-source.tar.xz)
 
 ## 基本操作
 
